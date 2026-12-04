@@ -31,6 +31,7 @@ prints how many actions match events, and why the others do not.
 ===============================================================================
 """
 
+import re
 import csv
 import hashlib
 import json
@@ -43,6 +44,9 @@ DEFAULT_SCENARIO_PATH = os.path.join(REPO_ROOT, "data", "scenario_actions.json")
 UNLABELED = -1
 
 
+_FRACTION = re.compile(r"\.(\d+)(?=(?:[+-]\d{2}:\d{2})?$)")
+
+
 def _ts_key(ts):
     """Normalizes an ISO-8601 timestamp to a canonical UTC string for joining."""
     if not ts:
@@ -50,6 +54,12 @@ def _ts_key(ts):
     s = str(ts).strip().replace("Z", "+00:00")
     if len(s) >= 5 and s[-5] in "+-" and s[-3] != ":":     # +0000 -> +00:00
         s = s[:-2] + ":" + s[-2:]
+    # Python 3.10's fromisoformat() accepts only 3- or 6-digit fractions (3.11+ accepts any),
+    # so pad/truncate the fraction to microseconds; otherwise such an event would silently
+    # drop out of the label join on 3.10, which the README lists as supported.
+    m = _FRACTION.search(s)
+    if m:
+        s = s[:m.start(1)] + (m.group(1) + "000000")[:6] + s[m.end(1):]
     try:
         dt = datetime.fromisoformat(s)
     except ValueError:

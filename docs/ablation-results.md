@@ -33,7 +33,7 @@ Firewall drop-logs: **91** (11-04), **93** (11-07), **91** (11-14) — the small
 | Layer | Mechanism | Recall | FPR | Note |
 |---|---|---|---|---|
 | Firewall drop-log | source (L3/L4) | 100% | 0% | logs every attempt when enforcing |
-| Suricata | source + write-FC signature | **66.7% (60/90)** | **0% (0/180)** | flags all 60 writes; **misses all 30 reads** |
+| Suricata | source + write-FC signature | **60/60 writes (100%) · 0/30 reads (0%) · 60/90 commands (66.7%)** | **0% (0/180)** | flags every write; **misses every read** |
 | ML (best model) | content (request-time) | 25–52% | 20–47% | **at chance** (recall ≈ FPR) |
 | — rule baseline | write function codes | 64–68% | 67–70% | content heuristic, non-discriminative |
 | — isolation forest | unsupervised | 14–43% | 22–43% | flags ≈ as many normal as anomalous |
@@ -42,7 +42,7 @@ Per capture (best supervised model): **11-04** Random Forest 38.2% recall / 36.5
 
 ## Interpretation (report-ready)
 
-Under the flat baseline (Tier 0), all 90 unauthorized Modbus commands reached the PLC. Adding least-privilege firewall ACLs (Tier 1) contained 100% of them with zero impact on authorized traffic. The Suricata DPI layer (Tier 2) detected 66.7% of unauthorized commands at a 0% false-positive rate, correctly flagging every unauthorized write but no unauthorized read — leaving reconnaissance reads invisible to signature detection. The machine-learning layer (Tier 3) performed at chance across all six model/validation configurations in every capture; recall approximated the false-positive rate for every detector, indicating no discriminative signal.
+Under the flat baseline (Tier 0), all 90 unauthorized Modbus commands reached the PLC. Adding least-privilege firewall ACLs (Tier 1) contained 100% of them with zero impact on authorized traffic. The Suricata DPI layer (Tier 2) detected 60/90 unauthorized commands (66.7%) at a 0% false-positive rate — all 60 unauthorized writes (100%) and none of the 30 unauthorized reads (0%) — leaving reconnaissance reads invisible to signature detection. The machine-learning layer (Tier 3) performed at chance across all six model/validation configurations in every capture; recall approximated the false-positive rate for every detector, indicating no discriminative signal.
 
 This is expected and is the central finding: **authorization in this scenario is defined by source identity, while the Modbus payloads of authorized and unauthorized commands are otherwise identical, so content-based detection has nothing to separate.** The marginal contribution of each layer is therefore: Tier 1 provides complete containment; Tier 2 adds precise but incomplete (write-only) application-layer visibility; Tier 3 adds nothing for a source-separable threat. The result is stable across three independent captures spanning ten days (Suricata recall exactly 60/90 in all three; containment 100% in all three), confirming the testbed is repeatable and the ablation reflects the architecture rather than any single capture.
 
@@ -54,33 +54,42 @@ The fourth capture (`ot_telemetry_handoff_2026-11-15`, Step 7) adds **content-di
 
 Anomaly classes (all from the HMI, `authorized=0`): `oor_address` (A1, write outside the legitimate register map), `oor_value` (A2/A3, register value outside the legitimate band), `ro_write` (A5, write to a read-only measurement register), `burst` (A4, rapid write burst). The content features given to the ML are **raw observables only** (`is_write`, `write_address`, `write_quantity`, `write_value_max/min`); the boundary booleans that *define* the anomaly (`address_in_map`, `value_in_band`) are withheld from every ML feature set and used **only in the content rule baseline** — so ML-vs-rule is an honest comparison (Arp et al. P3 data-snooping / P6 inappropriate baseline).
 
-### Per-class detection (content rule; the content ML matches it within noise)
+### Per-class detection — content rule
 
-| anomaly class | source | n | Firewall (source ACL) | Content rule / ML |
+| anomaly class | source | n | Firewall (source ACL) | Content rule |
 |---|---|---|---|---|
 | `oor_address` (A1) | HMI | 24 | passes (authorized source) | **24/24 = 100%** |
 | `oor_value` (A2/A3) | HMI | 48 | passes | **48/48 = 100%** |
 | `ro_write` (A5) | HMI | 25 | passes | **25/25 = 100%** |
-| `burst` (A4) | HMI | 150 | passes | **145/150 = 96.7%** |
+| `burst` (A4) | HMI | 150 logged (180 sent) | passes | **145/150 logged = 96.7%** |
 | `unauth_source` (WS) | WS | 90 | **contained 100%** (layered) | 0/90 = 0% |
 | `normal` | HMI | 148 | passes (authorized) | 1/148 = 0.68% FP |
 
+These are the **content rule's** counts: 24 + 48 + 25 + 145 = 242 of 337 labelled attacks = 71.81% recall. They do not describe the Random Forest, whose aggregate is reported separately below. For `burst`, the scenario record lists **180** burst writes sent; the sensor logged **150**; the rule detected **145** of those — the 5 misses are detector misses, the ~30 unlogged writes are a sensor-visibility gap (finding 4).
+
 ### Overall detection ladder (scenario ground truth, 485 events)
 
-| Layer | Recall | FPR | Note |
-|---|---|---|---|
-| Content rule (address / value / burst) | **71.81%** | **0.68%** | static content DPI; per-class ~100% on insider classes |
-| ML — best model (Random Forest, `content` set) | **72.11%** | **0.68%** | stratified k-fold; statistically identical to the rule |
-| ML — `content_only` ablation (RF/DT) | 77.74% | 16.89% | content alone, no timing/header features |
-| rule baseline (write function codes) | 91.1% | **67.57%** | flags every write — the inappropriate baseline |
-| isolation forest (unsupervised) | 22.55% | 47.3% | flags ≈ as many normal as anomalous |
+Leave-one-run-out is the validation method declared in the research design, so it is reported first; stratified k-fold is a secondary comparison. Targets: recall ≥ 95%, FPR ≤ 2%.
+
+| Layer | Validation | Recall | FPR | Note |
+|---|---|---|---|---|
+| Content rule (address / value / burst) | none (no training) | **71.81%** | **0.68%** | static content DPI |
+| ML — Random Forest, `content` set | **leave-one-run-out (declared)** | **71.81%** | **2.03%** | misses both targets |
+| ML — Decision Tree, `content` set | leave-one-run-out | 71.81% | 0.68% | same recall as the rule; misses recall target |
+| ML — SVM, `content` set | leave-one-run-out | 14.24% | 0.68% | |
+| ML — Random Forest, `content` set | stratified k-fold (secondary) | 72.11% | 0.68% | 0.30 points above the rule on this capture |
+| ML — `content_only` ablation (RF/DT) | — | 77.74% | 16.89% | content alone, no timing/header features |
+| rule baseline (write function codes) | none | 91.1% | **67.57%** | flags every write — the inappropriate baseline |
+| isolation forest (unsupervised) | none | 22.55% | 47.3% | flags ≈ as many normal as anomalous |
+
+Source: `data/runs/ot_telemetry_handoff_2026-11-15/ablation_summary.json` → `detection_on_flat.ml.models` (`content` feature set).
 
 ### Findings
 
-1. **Content ML ≈ content rule.** Random Forest on the `content` set (72.11% / 0.68%) is statistically identical to the static content rule (71.81% / 0.68%, same FPR to the decimal). The learned model adds **no value over the rule**, now shown with a non-leaking feature set — the same conclusion as the source-separable captures, one layer deeper: once the anomaly is content-visible, a simple rule already catches it.
+1. **Under the declared leave-one-run-out validation, no learned model beats the content rule.** The best content-feature models reach 71.81% recall (Random Forest at 2.03% FPR, Decision Tree at 0.68%), below the ≥ 95% recall target, and no higher than the static content rule (71.81% / 0.68%). The secondary stratified k-fold result (Random Forest 72.11% / 0.68%) is 0.30 percentage points above the rule — similar performance on this one capture, not a demonstrated difference: two point estimates from a single capture cannot establish equivalence or superiority. On this evidence the learned model adds **no measurable value over the rule**, now with a non-leaking feature set — the same conclusion as the source-separable captures, one layer deeper.
 2. **The ML recall is memorization, not generalization.** The injected anomalies are constant-valued (A1 is always address 600, A2 always value 65000), so under cross-validation the classifier memorizes those constants rather than learning "out of range." The content rule generalizes to any out-of-range value and needs no training, so it is the honest comparator; the function-code baseline's 91.1% recall at **67.57% FPR** shows what "flag every write" costs.
-3. **The firewall and the content layer are exact complements.** The firewall contains 100% of the source-only unauthorized writes (identical payload, caught by IP) and 0% of the insider anomalies (authorized source). The content layer does the mirror image: ~100% of the insider content anomalies, 0% of the source-only writes. Neither alone covers the threat; together they do. This is the layered-defense result the three source-separable captures only motivated.
-4. **Capture-quality notes.** The 5 missed `burst` events are the *first* write of each burst (large inter-arrival from the preceding case, so the rate rule correctly does not yet see a burst). Separately, ~30 of the 180 burst writes sent were never logged at all (Suricata dropped them at 20 ms spacing) — a real DPI visibility gap that argues for source-based rate limiting over relying on the IDS to see every packet.
+3. **The firewall and the content layer play complementary roles — with residual risk.** The firewall contained 100% of the source-only unauthorized commands (0/90 reached the PLC) and none of the insider anomalies, which originate at an authorized source. The content rule did the reverse: it detected the insider classes it could observe (24/24, 48/48, 25/25, and 145/150 logged burst writes) and 0/90 source-only commands. Each layer catches activity the other misses, but together they do **not** give complete coverage: 5 logged burst writes were missed by the detector, and ~30 of the 180 burst writes sent were never logged by the sensor (finding 4). This is the layered-defense result the three source-separable captures only motivated.
+4. **Capture-quality notes — detector misses vs sensor gaps.** Of 180 burst writes sent, the sensor logged 150 and the rule detected 145. The 5 missed `burst` events are the *first* write of each burst (large inter-arrival from the preceding case, so the rate rule correctly does not yet see a burst). Separately, ~30 of the 180 burst writes sent were never logged at all (Suricata dropped them at 20 ms spacing) — a real DPI visibility gap that argues for source-based rate limiting over relying on the IDS to see every packet.
 
 **Reproduced by:** `analyze_ablation.py 2026-11-15` (containment + the two labelled ground truths) and the per-class join over `ml_detector.py`'s `content` / `content_only` feature sets and `content_rule_baseline`.
 

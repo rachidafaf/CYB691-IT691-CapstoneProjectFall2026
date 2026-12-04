@@ -62,3 +62,18 @@ def test_one_event_matches_at_most_one_action(tmp_path):
                                       "2026-11-02T00:30:11Z,C3,attack,10.0.1.20,6,0\n"))
     labels, _, matched, _ = join_labels([_ev("2026-11-02T00:30:10.5+00:00", "10.0.1.20", 6, "E1")], sc)
     assert labels == [1] and len(matched) == 1
+
+
+@pytest.mark.parametrize("frac, micros", [
+    ("5", "500000"), ("15", "150000"), ("150", "150000"), ("1501", "150100"),
+    ("15012", "150120"), ("150123", "150123"), ("1501234", "150123"), ("150123456", "150123"),
+])
+def test_fractional_seconds_of_any_length_are_joined_on_every_python(frac, micros):
+    """Python 3.10's datetime.fromisoformat() accepts only 3- or 6-digit fractions; the
+    README lists 3.10 as supported, so _ts_key must normalize the fraction itself rather
+    than silently dropping the event from the label join."""
+    from scenario import _ts_key
+    assert _ts_key(f"2026-11-02T00:30:10.{frac}+00:00") == f"2026-11-02T00:30:10.{micros}+00:00"
+    assert _ts_key(f"2026-11-02T00:30:10.{frac}Z") == f"2026-11-02T00:30:10.{micros}+00:00"
+    assert _ts_key(f"2026-11-02T05:30:10.{frac}+0500") == f"2026-11-02T00:30:10.{micros}+00:00"
+    assert _ts_key(f"2026-11-02T00:30:10.{frac}") is None          # still no zone -> rejected

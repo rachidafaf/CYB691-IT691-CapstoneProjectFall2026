@@ -6,6 +6,7 @@
 **Licence:** [MIT](LICENSE) for Team 4 code only. Third-party tools, libraries and captured data keep their own terms: see [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).  
 **Report 1 feedback:** every deduction and how it was addressed is tracked in [docs/FEEDBACK_RESOLUTION.md](docs/FEEDBACK_RESOLUTION.md).  
 **Evaluated Week 12 release:** tag [`v1.0-week12`](https://github.com/rachidafaf/CYB691-IT691-CapstoneProjectFall2026/releases/tag/v1.0-week12) — commit `2a74c4f` (`2a74c4f5b0e24837a494dd471b26fbed5e4f00b3`). This is the version graded for the Week 12 practical component and demonstrated in the recorded video.  
+**Final release (Week 14):** tag `v1.1-final` — changes since `v1.0-week12` are listed in [docs/FEEDBACK_RESOLUTION.md](docs/FEEDBACK_RESOLUTION.md#week-12-feedback--resolution-changes-since-v10-week12).  
 **Reporting security issues:** see [SECURITY.md](SECURITY.md).
 
 ---
@@ -14,11 +15,32 @@
 >
 > Sections 4–8 below describe the **2026-09-26 Conpot capture** used for Report 1. For Report 2 the team ran **three independent, matched source-separable captures** (2026-11-04, 2026-11-07, 2026-11-14, 360 Modbus actions each) plus a **Step 7 content-distinguishable capture** (2026-11-15, 664 actions with insider anomalies from the authorized HMI) on a real **pymodbus 3.8.6** PLC behind **iptables 1.8.10 (nf_tables)** + **Suricata 7.0.3** (authorized HMI `10.0.1.10`, unauthorized WS `10.0.1.20`), under baseline (flat) and layered (segmented) firewall policies. Authoritative results:
 >
-> - **Four-tier ablation** — [`docs/ablation-results.md`](docs/ablation-results.md): firewall containment **100 %** (0/90 unauthorized reach the PLC); Suricata **66.7 %** recall / **0 % FPR** (flags all writes, misses reads); ML **at chance** (recall ≈ FPR) in the three source-separable captures, because authorized/unauthorized payloads are byte-identical apart from source IP. In the **2026-11-15 content capture** the content layer separates the insider anomalies (per-class ~100 %), but the content ML (**72.11 % / 0.68 % FPR**) is statistically identical to a static content rule (**71.81 % / 0.68 %**) — the ML still adds **no value over the rule**, one layer deeper. The firewall and the content layer are exact complements (source-only vs insider).
+> - **Four-tier ablation** — [`docs/ablation-results.md`](docs/ablation-results.md): firewall containment **100 %** — 0/90 unauthorized commands (60 writes + 30 reads) reached the PLC; Suricata flagged **60/60 writes (100 %) and 0/30 reads (0 %)** — 60/90 commands (66.7 %) at **0 % FPR**; ML **at chance** (recall ≈ FPR) in the three source-separable captures, because authorized/unauthorized payloads are byte-identical apart from source IP. In the **2026-11-15 content capture** the content rule detected the logged insider anomalies by class (24/24, 48/48, 25/25, 145/150 burst), and under the declared **leave-one-run-out** validation no learned model beats it (Random Forest **71.81 % / 2.03 % FPR** vs the rule's **71.81 % / 0.68 %**; targets ≥ 95 % / ≤ 2 %). Stratified k-fold gives 72.11 % / 0.68 % — similar on this capture, not a demonstrated difference. The ML adds **no measurable value over the rule**, one layer deeper. The firewall and the content layer play **complementary** roles (source-only vs insider), with residual risk: 5 logged burst writes were missed and ~30 of 180 burst writes were never logged by the sensor.
 > - **Read-back verification** — [`docs/readback-verification.md`](docs/readback-verification.md): all four write cases (C3–C6) confirmed to change PLC state on the pymodbus PLC — resolving the Report 1 "no write succeeded" finding.
 > - **Cross-layer correlation** — `correlate_telemetry.py` → `data/runs/<handoff>/correlated_results.csv`: per-action firewall decision / Suricata observation / outcome, joined by `run_id`/`case_id` and UTC timestamps.
 > - **Deployed versions** recorded in each handoff `versions.txt`; testbed described in [`infrastructure/README.md`](infrastructure/README.md) §1.
 > - **Full Report 2 (graded deliverable):** [`docs/Team4_Progress_Report_2.docx`](docs/Team4_Progress_Report_2.docx).
+
+---
+
+## 🗺️ Repository Map & Principal Entry Point
+
+| What | Where |
+| :--- | :--- |
+| **Principal entry point (containerized)** | `deploy/docker/up.ps1` (Windows) / `deploy/docker/up.sh` — builds the stack, verifies and ingests every handoff, runs the pipeline, and reports the deployment checks |
+| Pipeline runner (called by the stack) | `deploy/pipeline/run_pipeline.py` — per handoff: `log_parser` → `timeline_generator` → `ml_detector` → `validate_stride_threats` |
+| Local entry point (no Docker) | `src/log_parser.py` → `src/timeline_generator.py` → `src/ml_detector.py` → `validate_stride_threats.py` (see §10 Quickstart) |
+| Four-tier ablation | `analyze_ablation.py <capture-date>` → `data/runs/<handoff>/ablation_summary.json` |
+| Source code | `src/` (parser, content features, scenario join, detector, timeline, database); `deploy/` (edge, analytics, common, docker, pipeline) |
+| Testbed tooling | `infrastructure/traffic_generator.py`, `infrastructure/verify_readback.py`, `infrastructure/correlate_telemetry.py` |
+| Telemetry handoffs (sanitized evidence) | `infrastructure/logs/ot_telemetry_handoff_<date>.tar.gz` + `.tar.gz.sha256` sidecars (2026-11-04, -07, -14, -15) |
+| Per-handoff results | `data/runs/<handoff>/` — `run.json`, `normalized_telemetry.json`, `incident_timeline.md`, `ml_evaluation_results.json`, `ablation_summary.json`, `stride_validation_report.md`, step logs |
+| Tests | `tests/test_pipeline.py`, `tests/test_integrity.py`, `tests/test_scenario_csv.py`, `tests/test_db_audit.py`, `tests/deployment/` |
+| Architecture & design | §1.1, `docs/architecture.mmd` / `.png`, `docs/DEPLOYMENT_DOCKER.md`, `infrastructure/README.md` |
+| Cybersecurity analysis | `SECURITY.md`, `Team 4 Threat Model.json`, `img/fig1_ot_boundary.*`, `img/fig2_evidence_boundary.*` |
+| Results write-ups | `docs/ablation-results.md`, `docs/readback-verification.md`, `docs/content-anomaly-capture-spec.md` |
+| Dependencies & licensing | `requirements.txt`, `deploy/requirements/`, `deploy/docker/Containerfile.*`, `LICENSE`, `THIRD_PARTY_LICENSES.md` |
+| Week 12 Technical Summary, submission note, AI prompt appendix | Maintained in Brightspace (not in this repository) |
 
 ---
 
@@ -116,7 +138,7 @@ Each requirement names its **case set**, **observation conditions**, **expected 
   *Conditions:* Suricata with Modbus app-layer parsing enabled [5]; sensor packet drop counter (`capture.kernel_drops` in `stats`) = 0 for the run.  
   *Expected:* each write case raises a write-specific signature (not only the generic Modbus traffic rule) on 30/30 attempts.  
   *Evidence:* the `eve.json` alert with the same `flow_id` as the case's `modbus` record, and the run's `stats` record.  
-  *Current status:* met in the Report 2 captures — Suricata raises write-specific alerts on the write function codes (FC5/6/15/16) at **66.7 %** recall / **0 % FPR** overall (all writes alerted, reads correctly not); see [`docs/ablation-results.md`](docs/ablation-results.md). *(The earlier 2026-09-26 handoff raised FC6 3/3, FC16 2/2, FC5 0/1; FC15 not exercised.)*
+  *Current status:* met in the Report 2 captures — Suricata raises write-specific alerts on the write function codes (FC5/6/15/16) on **60/60 unauthorized writes (100 %)** at **0 % FPR**; the 30 unauthorized reads raised no alert (0/30), so overall coverage is 60/90 commands (66.7 %) and reconnaissance reads stay invisible to the signatures; see [`docs/ablation-results.md`](docs/ablation-results.md). *(The earlier 2026-09-26 handoff raised FC6 3/3, FC16 2/2, FC5 0/1; FC15 not exercised.)*
 
 * **R3 — Learned detection (classifier layer).**  
   *Cases:* all labelled events from 5.1.  
@@ -156,7 +178,7 @@ For the Report 2 captures the ground truth is the generator's own per-action rec
 | Did it **succeed** on the PLC? | Normal (non-exception) Modbus response and changed register value | Neither (outcome) |
 
 ### 5.3 Results matrix
-*The 2026-09-26 row below is the Report 1 capture. For the executed matched runs — three source-separable captures (360 actions each) plus the Step 7 content-distinguishable capture (2026-11-15, 664 actions) — see the November banner at the top and [`docs/ablation-results.md`](docs/ablation-results.md): containment 100 %, Suricata 66.7 % recall / 0 % FPR, ML at chance for the source-separable threat, and content ML ≈ content rule (72.11 % vs 71.81 %) for the insider anomalies.*
+*The 2026-09-26 row below is the Report 1 capture. For the executed matched runs — three source-separable captures (360 actions each) plus the Step 7 content-distinguishable capture (2026-11-15, 664 actions) — see the November banner at the top and [`docs/ablation-results.md`](docs/ablation-results.md): containment 100 % (0/90 commands), Suricata 60/60 writes and 0/30 reads (60/90 = 66.7 %) at 0 % FPR, ML at chance for the source-separable threat, and — under the declared leave-one-run-out validation — no learned model beating the content rule (71.81 % recall for both) on the insider anomalies.*
 
 | Tier | Containment | Alerting | Detection | Evidence |
 | :--- | :---: | :---: | :---: | :--- |
@@ -170,7 +192,7 @@ For the Report 2 captures the ground truth is the generator's own per-action rec
 
 ## 📊 6. Machine Learning Evaluation (Layer 3)
 
-*The tables in 6.2 are the 2026-09-26 capture (10 events). The November captures confirm the 6.3 conclusion directly: for the three source-separable captures (3 × 360 actions) ML operates at chance (recall ≈ FPR) because authorized and unauthorized payloads differ only by source IP; for the 2026-11-15 content-distinguishable capture the content ML (72.11 % / 0.68 %) ties a static content rule (71.81 % / 0.68 %), so the "ML adds no value over the rule" conclusion holds at the content layer too. See [`docs/ablation-results.md`](docs/ablation-results.md).*
+*The tables in 6.2 are the 2026-09-26 capture (10 events). The November captures confirm the 6.3 conclusion directly: for the three source-separable captures (3 × 360 actions) ML operates at chance (recall ≈ FPR) because authorized and unauthorized payloads differ only by source IP; for the 2026-11-15 content-distinguishable capture under the declared leave-one-run-out validation the best content-feature model reaches 71.81 % recall (Random Forest at 2.03 % FPR), no higher than the static content rule (71.81 % / 0.68 %) — stratified k-fold gives 72.11 % / 0.68 % — so the "ML adds no value over the rule" conclusion holds at the content layer too. See [`docs/ablation-results.md`](docs/ablation-results.md).*
 
 ### 6.1 Method
 1. **Ground truth** is the scenario/action record joined to events by timestamp (`src/scenario.py`). Editing a feature, `threat_score` or `is_state_altering` cannot change a label (tested in `tests/test_pipeline.py`).
@@ -262,12 +284,17 @@ Status as of **2026-11-01** (schedule). **Update 2026-11-14:** items 3–8 are c
 
 ```bash
 pip install -r requirements.txt
-python src/log_parser.py            # normalized Modbus events; de-duplication audit in data/parser_integrity_report.json
+python src/log_parser.py -i infrastructure/logs/ot_telemetry_handoff_2026-11-15.tar.gz
+                                    # verifies the .sha256 sidecar, then normalizes; audit in data/parser_integrity_report.json
 python src/timeline_generator.py    # incident report + timeline
-python src/ml_detector.py           # labels from data/scenario_actions.json; results in data/ml_evaluation_results.json
+python src/ml_detector.py --scenario data/scenario_file.csv
+                                    # ground truth = the 2026-11-15 generator record; results in data/ml_evaluation_results.json
 python validate_stride_threats.py   # inventory + exercised property checks → data/stride_validation_report.md
-pytest -v tests/test_pipeline.py
+python analyze_ablation.py 2026-11-15   # four-tier ablation → data/runs/ot_telemetry_handoff_2026-11-15/ablation_summary.json
+pytest -v tests/test_pipeline.py tests/test_integrity.py
 ```
+
+**Integrity check on the local path.** `log_parser.py` verifies each archive against its `.tar.gz.sha256` sidecar **before** extracting anything. A mismatching, empty or malformed sidecar stops ingestion (exit code 2); so does a missing sidecar, unless you pass `--allow-unverified` explicitly. The Docker replay path enforces the same rule. `data/scenario_file.csv` is byte-identical to the `scenario_file.csv` inside the 2026-11-15 archive.
 
 **Using your local PostgreSQL instead of SQLite.** Set one environment variable and every script (`log_parser.py`, `timeline_generator.py`, `ml_detector.py`, `src/database.py`) reads and writes PostgreSQL. Tables go into schema `cyb691` of the database in the URL. SQLite stays the default when the variable is unset.
 

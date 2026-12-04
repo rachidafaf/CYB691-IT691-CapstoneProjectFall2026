@@ -46,6 +46,10 @@ class SecurityError(Exception):
     """Raised when a handoff archive member would escape the extraction folder or is a link/device."""
 
 
+class IntegrityError(SecurityError):
+    """Raised when a handoff archive does not match (or has no) SHA-256 sidecar; ingestion must stop."""
+
+
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 DEFAULT_DATA_DIR = os.path.join(REPO_ROOT, "data")
 DEFAULT_INFRA_DIR = os.path.join(REPO_ROOT, "infrastructure")
@@ -141,7 +145,11 @@ def verify_sha256_sidecar(target_path):
     if os.path.exists(sidecar_path):
         print(f"[*] Verifying cryptographic sidecar hash: {sidecar_path}")
         with open(sidecar_path, 'r', encoding='utf-8') as sf:
-            expected_hash = sf.read().strip().split()[0].lower()
+            fields = sf.read().strip().split()
+        if not fields or not re.fullmatch(r"[0-9a-fA-F]{64}", fields[0]):
+            print(f"[!] WARNING: SHA-256 sidecar is empty or malformed: {sidecar_path}")
+            return False
+        expected_hash = fields[0].lower()
         
         hasher = hashlib.sha256()
         with open(target_path, 'rb') as tf:
@@ -197,11 +205,27 @@ def find_latest_handoff_target(search_base=None):
     return unique_targets[0]
 
 
-def extract_tarball_if_needed(target_path, extract_dir):
-    """Extracts .tar.gz archive safely if target_path is a compressed tarball."""
+def extract_tarball_if_needed(target_path, extract_dir, allow_unverified=False):
+    """Extracts a .tar.gz handoff safely, but only after its SHA-256 sidecar verifies.
+
+    The sidecar check is the integrity control at the evidence boundary, so a mismatch
+    (or a missing sidecar, unless allow_unverified is set explicitly) raises IntegrityError
+    and nothing is extracted.
+    """
     if os.path.isfile(target_path) and (target_path.endswith('.tar.gz') or target_path.endswith('.tgz')):
+        verdict = verify_sha256_sidecar(target_path)
+        if verdict is False:
+            raise IntegrityError(
+                f"SHA-256 mismatch for {target_path}: refusing to extract an archive "
+                f"that does not match its sidecar")
+        if verdict is None:
+            if not allow_unverified:
+                raise IntegrityError(
+                    f"No .sha256 sidecar found for {target_path}: refusing to ingest an "
+                    f"unverified archive (pass --allow-unverified to override)")
+            print("[!] WARNING: no .sha256 sidecar; ingesting an UNVERIFIED archive "
+                  "because --allow-unverified was given")
         print(f"[*] Extracting compressed handoff archive: {target_path}")
-        verify_sha256_sidecar(target_path)
         safe_extract_tarball(target_path, extract_dir)
         print(f"[+] Archive safely extracted to: {extract_dir}")
         return extract_dir
@@ -546,6 +570,8 @@ def main():
     parser.add_argument("-i", "--input", help="Path to handoff .tar.gz archive or extracted directory", default=None)
     parser.add_argument("-o", "--output", help="Path for output normalized JSON file", default=None)
     parser.add_argument("--db", help="SQLite file path or postgresql:// URL (default: $CYB691_DATABASE_URL, else data/telemetry.db)", default=DEFAULT_DB_PATH)
+    parser.add_argument("--allow-unverified", action="store_true",
+                        help="ingest a .tar.gz that has no .sha256 sidecar (a mismatching sidecar is always refused)")
     args = parser.parse_args()
 
     target_handoff = find_latest_handoff_target(args.input)
@@ -563,7 +589,12 @@ def main():
         if handoff_name.endswith(ext):
             handoff_name = handoff_name[: -len(ext)]
     extract_dir = os.path.join(DEFAULT_INFRA_DIR, "extracted_handoff", handoff_name)
-    working_dir = extract_tarball_if_needed(target_handoff, extract_dir)
+    try:
+        working_dir = extract_tarball_if_needed(target_handoff, extract_dir,
+                                                allow_unverified=args.allow_unverified)
+    except SecurityError as exc:            # IntegrityError, Tar-Slip, link/device members
+        print(f"[-] Ingestion stopped before extraction: {exc}")
+        sys.exit(2)
 
     logs = discover_logs_in_dir(working_dir)
     all_events = []

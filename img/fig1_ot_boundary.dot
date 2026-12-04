@@ -18,16 +18,16 @@ digraph OT_Boundary {
 
   // --- validated controls (right) ---
   node [shape=box, style="filled,rounded", fillcolor="#e6f4ea", color="#1e8e3e"];
-  c_fw [label=<<b>Least-privilege firewall ACL</b><br/>source-based, default DROP + LOG<br/><b>containment 100%</b> (0/90 reach PLC)>];
-  c_dpi [label=<<b>Suricata DPI write signatures</b><br/><b>66.7%</b> recall / 0% FPR>];
-  c_ml [label=<<b>Content rule / ML layer</b><br/>insider per-class ~100%<br/>(ML &#8776; static rule)>];
+  c_fw [label=<<b>Least-privilege firewall ACL</b><br/>source-based, default DROP + LOG<br/><b>containment 100%</b> (0/90 commands reach PLC)<br/>60 writes + 30 reads>];
+  c_dpi [label=<<b>Suricata DPI write signatures</b><br/>writes <b>60/60 (100%)</b> &#183; reads <b>0/30</b><br/>60/90 commands (66.7%), 0% FPR>];
+  c_ml [label=<<b>Content rule (ML compared)</b><br/>rule: 242/337 attacks (71.81%)<br/>no ML beats it (leave-one-run-out)>];
   c_rb [label=<<b>Read-back verification</b><br/>post == commanded, post &#8800; pre (4/4)>];
   c_gt [label=<<b>Scenario record + hashed handoff</b><br/>timestamped ground truth>];
 
   // --- residual risk (amber) ---
   node [shape=note, style="filled", fillcolor="#fef7e0", color="#f9ab00", fontsize=9];
-  n_reads [label=<Residual: signature DPI<br/>does not flag reads>];
-  n_rate  [label=<Residual: add source<br/>rate-limit (DPI missed ~30 burst)>];
+  n_reads [label=<Residual: signature DPI<br/>flags 0/30 unauthorized reads>];
+  n_rate  [label=<Residual: sensor never logged<br/>~30 of 180 burst writes;<br/>rule missed 5 of 150 logged>];
   n_ins   [label=<Residual: semantically-plausible<br/>insider evades both layers>];
 
   S -> c_fw [label="100% contained"];
