@@ -1,0 +1,46 @@
+{
+  "schema": "cyb691-scenario-confirmations/1.0",
+  "description": "Who confirmed each generator scenario_file.csv against the run log. A confirmation applies to one file, identified by the SHA-256 of its content with CRLF read as LF; if the file changes, the confirmation no longer applies. Read by src/scenario.py. The validator (P3) warns for any scenario record without one. Add an entry here, with the hash of the new file, whenever a new capture is confirmed.",
+  "confirmations": [
+    {
+      "handoff": "ot_telemetry_handoff_2026-11-04",
+      "scenario_csv_sha256_lf": "a2c11c43fceb58e4d783b8165712914b86092579b6a48aba7e501998d79c1922",
+      "actions": 360,
+      "confirmed_by": "Erick Espinosa",
+      "confirmed_on": "2026-11-14",
+      "basis": "README section 8, task 3 (owner Erick Espinosa; done, update of 2026-11-14) and docs/ablation-results.md (scenario CSV confirmed by Erick as matching the commands actually sent).",
+      "recorded_by": "Rachid Afaf",
+      "recorded_on": "2026-12-11"
+    },
+    {
+      "handoff": "ot_telemetry_handoff_2026-11-07",
+      "scenario_csv_sha256_lf": "9b604f3debdec8430eef8ebc34e543a1e5a2b785e4d7637aea6c5169739b1009",
+      "actions": 360,
+      "confirmed_by": "Erick Espinosa",
+      "confirmed_on": "2026-11-14",
+      "basis": "README section 8, task 3 (owner Erick Espinosa; done, update of 2026-11-14) and docs/ablation-results.md (scenario CSV confirmed by Erick as matching the commands actually sent).",
+      "recorded_by": "Rachid Afaf",
+      "recorded_on": "2026-12-11"
+    },
+    {
+      "handoff": "ot_telemetry_handoff_2026-11-14",
+      "scenario_csv_sha256_lf": "362bfb9806dc16e39ffb57c43787f53099028bbfbf49ea2e5f18daf3ec862222",
+      "actions": 360,
+      "confirmed_by": "Erick Espinosa",
+      "confirmed_on": "2026-11-14",
+      "basis": "README section 8, task 3 (owner Erick Espinosa; done, update of 2026-11-14) and docs/ablation-results.md (scenario CSV confirmed by Erick as matching the commands actually sent).",
+      "recorded_by": "Rachid Afaf",
+      "recorded_on": "2026-12-11"
+    },
+    {
+      "handoff": "ot_telemetry_handoff_2026-11-15",
+      "scenario_csv_sha256_lf": "9796a90003c3a752de499c905eef536547843cfb443563394e1ccb555fa5ffda",
+      "actions": 664,
+      "confirmed_by": "Erick Espinosa",
+      "confirmed_on": null,
+      "basis": "README section 5.1 (the generator wrote the record at execution time; confirmed, not reconstructed). Completion of the confirmation reported by Rachid Afaf on 2026-12-11. The date of the confirmation is not recorded.",
+      "recorded_by": "Rachid Afaf",
+      "recorded_on": "2026-12-11"
+    }
+  ]
+}

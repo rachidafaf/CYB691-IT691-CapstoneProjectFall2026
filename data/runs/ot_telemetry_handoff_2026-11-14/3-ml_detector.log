@@ -1,68 +1,68 @@
 [*] Loaded 361 records from SQLite /tmp/telemetry.db
 [*] Ground truth from scenario record: 270 events labelled, 91 without a matching action (excluded): MODBUS-EVT-0271, MODBUS-EVT-0272, MODBUS-EVT-0273, MODBUS-EVT-0274, MODBUS-EVT-0275, MODBUS-EVT-0276, MODBUS-EVT-0277, MODBUS-EVT-0278, MODBUS-EVT-0279, MODBUS-EVT-0280, MODBUS-EVT-0281, MODBUS-EVT-0282, MODBUS-EVT-0283, MODBUS-EVT-0284, MODBUS-EVT-0285, MODBUS-EVT-0286, MODBUS-EVT-0287, MODBUS-EVT-0288, MODBUS-EVT-0289, MODBUS-EVT-0290, MODBUS-EVT-0291, MODBUS-EVT-0292, MODBUS-EVT-0293, MODBUS-EVT-0294, MODBUS-EVT-0295, MODBUS-EVT-0296, MODBUS-EVT-0297, MODBUS-EVT-0298, MODBUS-EVT-0299, MODBUS-EVT-0300, MODBUS-EVT-0301, MODBUS-EVT-0302, MODBUS-EVT-0303, MODBUS-EVT-0304, MODBUS-EVT-0305, MODBUS-EVT-0306, MODBUS-EVT-0307, MODBUS-EVT-0308, MODBUS-EVT-0309, MODBUS-EVT-0310, MODBUS-EVT-0311, MODBUS-EVT-0312, MODBUS-EVT-0313, MODBUS-EVT-0314, MODBUS-EVT-0315, MODBUS-EVT-0316, MODBUS-EVT-0317, MODBUS-EVT-0318, MODBUS-EVT-0319, MODBUS-EVT-0320, MODBUS-EVT-0321, MODBUS-EVT-0322, MODBUS-EVT-0323, MODBUS-EVT-0324, MODBUS-EVT-0325, MODBUS-EVT-0326, MODBUS-EVT-0327, MODBUS-EVT-0328, MODBUS-EVT-0329, MODBUS-EVT-0330, MODBUS-EVT-0331, MODBUS-EVT-0332, MODBUS-EVT-0333, MODBUS-EVT-0334, MODBUS-EVT-0335, MODBUS-EVT-0336, MODBUS-EVT-0337, MODBUS-EVT-0338, MODBUS-EVT-0339, MODBUS-EVT-0340, MODBUS-EVT-0341, MODBUS-EVT-0342, MODBUS-EVT-0343, MODBUS-EVT-0344, MODBUS-EVT-0345, MODBUS-EVT-0346, MODBUS-EVT-0347, MODBUS-EVT-0348, MODBUS-EVT-0349, MODBUS-EVT-0350, MODBUS-EVT-0351, MODBUS-EVT-0352, MODBUS-EVT-0353, MODBUS-EVT-0354, MODBUS-EVT-0355, MODBUS-EVT-0356, MODBUS-EVT-0357, MODBUS-EVT-0358, MODBUS-EVT-0359, MODBUS-EVT-0360, MODBUS-EVT-0361
-[!] Scenario record status: generator CSV (as delivered) (not yet confirmed by the team)
+[+] Scenario record status: generator CSV (confirmed against the run log); confirmed by Erick Espinosa on 2026-11-14
 
 [+] Layer 3 ML evaluation saved to: /repo/data/ml_evaluation_results.json
 [+] Saved 4 ML benchmark rows to SQLite /tmp/telemetry.db
 
 =================== MODEL BENCHMARK SUMMARY ===================
-Records: 270 (90 unauthorized writes, 180 authorized reads); labels from infrastructure/extracted_handoff/ot_telemetry_handoff_2026-11-14/scenario_file.csv [generator CSV (as delivered)]
+Records: 270 (90 unauthorized writes, 180 authorized reads); labels from ../../../repo/infrastructure/extracted_handoff/ot_telemetry_handoff_2026-11-14/scenario_file.csv [generator CSV (confirmed against the run log)]
 
 > Feature set 'request_time' | stratified_kfold
-  - Random Forest Classifier       recall 51.11%  FPR 47.22%  acc 52.22%  fit 61.053 ms  predict 0.0338 ms/sample
-  - Decision Tree Classifier       recall 56.67%  FPR 62.78%  acc 43.7%  fit 0.894 ms  predict 0.0023 ms/sample
-  - Support Vector Machine (SVM)   recall 66.67%  FPR 69.44%  acc 42.59%  fit 7.954 ms  predict 0.0158 ms/sample
+  - Random Forest Classifier       recall 51.11%  FPR 47.22%  acc 52.22%  fit 27.952 ms  predict 0.0173 ms/sample
+  - Decision Tree Classifier       recall 56.67%  FPR 62.78%  acc 43.7%  fit 0.516 ms  predict 0.0012 ms/sample
+  - Support Vector Machine (SVM)   recall 66.67%  FPR 69.44%  acc 42.59%  fit 1.795 ms  predict 0.0077 ms/sample
 
 > Feature set 'request_time' | leave_one_run_out
-  - Random Forest Classifier       recall 52.22%  FPR 54.44%  acc 47.78%  fit 58.278 ms  predict 0.0425 ms/sample
-  - Decision Tree Classifier       recall 64.44%  FPR 67.78%  acc 42.96%  fit 1.099 ms  predict 0.0038 ms/sample
-  - Support Vector Machine (SVM)   recall 98.89%  FPR 83.33%  acc 44.07%  fit 7.883 ms  predict 0.0195 ms/sample
+  - Random Forest Classifier       recall 52.22%  FPR 54.44%  acc 47.78%  fit 27.137 ms  predict 0.0216 ms/sample
+  - Decision Tree Classifier       recall 64.44%  FPR 67.78%  acc 42.96%  fit 0.48 ms  predict 0.0016 ms/sample
+  - Support Vector Machine (SVM)   recall 98.89%  FPR 83.33%  acc 44.07%  fit 1.838 ms  predict 0.0082 ms/sample
 
 > Feature set 'request_time_without_function_code' | stratified_kfold
-  - Random Forest Classifier       recall 47.78%  FPR 48.33%  acc 50.37%  fit 61.609 ms  predict 0.0335 ms/sample
-  - Decision Tree Classifier       recall 56.67%  FPR 62.78%  acc 43.7%  fit 1.122 ms  predict 0.0036 ms/sample
-  - Support Vector Machine (SVM)   recall 68.89%  FPR 66.67%  acc 45.19%  fit 6.591 ms  predict 0.0192 ms/sample
+  - Random Forest Classifier       recall 47.78%  FPR 48.33%  acc 50.37%  fit 27.47 ms  predict 0.0181 ms/sample
+  - Decision Tree Classifier       recall 56.67%  FPR 62.78%  acc 43.7%  fit 0.476 ms  predict 0.0012 ms/sample
+  - Support Vector Machine (SVM)   recall 68.89%  FPR 66.67%  acc 45.19%  fit 1.72 ms  predict 0.0075 ms/sample
 
 > Feature set 'request_time_without_function_code' | leave_one_run_out
-  - Random Forest Classifier       recall 45.56%  FPR 47.78%  acc 50.0%  fit 66.724 ms  predict 0.0458 ms/sample
-  - Decision Tree Classifier       recall 63.33%  FPR 65.0%  acc 44.44%  fit 0.912 ms  predict 0.003 ms/sample
-  - Support Vector Machine (SVM)   recall 98.89%  FPR 83.33%  acc 44.07%  fit 9.716 ms  predict 0.0221 ms/sample
+  - Random Forest Classifier       recall 45.56%  FPR 47.78%  acc 50.0%  fit 27.881 ms  predict 0.0229 ms/sample
+  - Decision Tree Classifier       recall 63.33%  FPR 65.0%  acc 44.44%  fit 0.473 ms  predict 0.0016 ms/sample
+  - Support Vector Machine (SVM)   recall 98.89%  FPR 83.33%  acc 44.07%  fit 1.815 ms  predict 0.0083 ms/sample
 
 > Feature set 'report1_all_six' | stratified_kfold
-  - Random Forest Classifier       recall 50.0%  FPR 45.56%  acc 52.96%  fit 58.47 ms  predict 0.0336 ms/sample
-  - Decision Tree Classifier       recall 56.67%  FPR 62.78%  acc 43.7%  fit 0.955 ms  predict 0.0026 ms/sample
-  - Support Vector Machine (SVM)   recall 64.44%  FPR 68.33%  acc 42.59%  fit 5.692 ms  predict 0.0314 ms/sample
+  - Random Forest Classifier       recall 50.0%  FPR 45.56%  acc 52.96%  fit 27.197 ms  predict 0.0168 ms/sample
+  - Decision Tree Classifier       recall 56.67%  FPR 62.78%  acc 43.7%  fit 0.501 ms  predict 0.0012 ms/sample
+  - Support Vector Machine (SVM)   recall 64.44%  FPR 68.33%  acc 42.59%  fit 1.795 ms  predict 0.0081 ms/sample
 
 > Feature set 'report1_all_six' | leave_one_run_out
-  - Random Forest Classifier       recall 51.11%  FPR 52.22%  acc 48.89%  fit 62.93 ms  predict 0.0469 ms/sample
-  - Decision Tree Classifier       recall 64.44%  FPR 67.22%  acc 43.33%  fit 1.065 ms  predict 0.0048 ms/sample
-  - Support Vector Machine (SVM)   recall 98.89%  FPR 83.33%  acc 44.07%  fit 4.459 ms  predict 0.0214 ms/sample
+  - Random Forest Classifier       recall 51.11%  FPR 52.22%  acc 48.89%  fit 27.264 ms  predict 0.0211 ms/sample
+  - Decision Tree Classifier       recall 64.44%  FPR 67.22%  acc 43.33%  fit 0.485 ms  predict 0.0016 ms/sample
+  - Support Vector Machine (SVM)   recall 98.89%  FPR 83.33%  acc 44.07%  fit 1.866 ms  predict 0.0088 ms/sample
 
 > Feature set 'content' | stratified_kfold
-  - Random Forest Classifier       recall 52.22%  FPR 44.44%  acc 54.44%  fit 65.334 ms  predict 0.0357 ms/sample
-  - Decision Tree Classifier       recall 56.67%  FPR 59.44%  acc 45.93%  fit 1.135 ms  predict 0.0031 ms/sample
-  - Support Vector Machine (SVM)   recall 50.0%  FPR 59.44%  acc 43.7%  fit 4.7 ms  predict 0.0175 ms/sample
+  - Random Forest Classifier       recall 52.22%  FPR 44.44%  acc 54.44%  fit 27.172 ms  predict 0.017 ms/sample
+  - Decision Tree Classifier       recall 56.67%  FPR 59.44%  acc 45.93%  fit 0.515 ms  predict 0.0012 ms/sample
+  - Support Vector Machine (SVM)   recall 50.0%  FPR 59.44%  acc 43.7%  fit 1.908 ms  predict 0.0089 ms/sample
 
 > Feature set 'content' | leave_one_run_out
-  - Random Forest Classifier       recall 51.11%  FPR 53.89%  acc 47.78%  fit 62.2 ms  predict 0.044 ms/sample
-  - Decision Tree Classifier       recall 64.44%  FPR 70.56%  acc 41.11%  fit 1.068 ms  predict 0.0036 ms/sample
-  - Support Vector Machine (SVM)   recall 98.89%  FPR 83.89%  acc 43.7%  fit 8.002 ms  predict 0.0245 ms/sample
+  - Random Forest Classifier       recall 51.11%  FPR 53.89%  acc 47.78%  fit 27.393 ms  predict 0.0226 ms/sample
+  - Decision Tree Classifier       recall 64.44%  FPR 70.56%  acc 41.11%  fit 0.537 ms  predict 0.0016 ms/sample
+  - Support Vector Machine (SVM)   recall 98.89%  FPR 83.89%  acc 43.7%  fit 2.013 ms  predict 0.0097 ms/sample
 
 > Feature set 'content_only' | stratified_kfold
-  - Random Forest Classifier       recall 50.0%  FPR 63.89%  acc 40.74%  fit 57.427 ms  predict 0.032 ms/sample
-  - Decision Tree Classifier       recall 36.67%  FPR 53.33%  acc 43.33%  fit 0.843 ms  predict 0.0022 ms/sample
-  - Support Vector Machine (SVM)   recall 48.89%  FPR 58.33%  acc 44.07%  fit 11.024 ms  predict 0.0243 ms/sample
+  - Random Forest Classifier       recall 50.0%  FPR 63.89%  acc 40.74%  fit 24.763 ms  predict 0.0159 ms/sample
+  - Decision Tree Classifier       recall 36.67%  FPR 53.33%  acc 43.33%  fit 0.41 ms  predict 0.0012 ms/sample
+  - Support Vector Machine (SVM)   recall 48.89%  FPR 58.33%  acc 44.07%  fit 1.955 ms  predict 0.0084 ms/sample
 
 > Feature set 'content_only' | leave_one_run_out
-  - Random Forest Classifier       recall 50.0%  FPR 50.0%  acc 50.0%  fit 52.294 ms  predict 0.0419 ms/sample
-  - Decision Tree Classifier       recall 33.33%  FPR 33.33%  acc 55.56%  fit 0.799 ms  predict 0.003 ms/sample
-  - Support Vector Machine (SVM)   recall 33.33%  FPR 33.33%  acc 55.56%  fit 8.024 ms  predict 0.0153 ms/sample
+  - Random Forest Classifier       recall 50.0%  FPR 50.0%  acc 50.0%  fit 24.827 ms  predict 0.0211 ms/sample
+  - Decision Tree Classifier       recall 33.33%  FPR 33.33%  acc 55.56%  fit 0.397 ms  predict 0.0015 ms/sample
+  - Support Vector Machine (SVM)   recall 33.33%  FPR 33.33%  acc 55.56%  fit 1.88 ms  predict 0.0094 ms/sample
 
 > Rule baseline: function code in {5, 6, 15, 16}: recall 66.67%, FPR 66.67%
 > Content rule: address out-of-map OR value out-of-band OR write burst: recall 0.0%, FPR 0.0%
 
-> Isolation Forest (Batch outlier screening of the current capture (fit and score on the same batch; not evaluated as a detector of new observations)): flagged 53/270, recall 15.56%, FPR 21.67%, fit 144.149 ms
+> Isolation Forest (Batch outlier screening of the current capture (fit and score on the same batch; not evaluated as a detector of new observations)): flagged 53/270, recall 15.56%, FPR 21.67%, fit 62.496 ms
 
-Total execution time: 5254.23 ms
+Total execution time: 2290.77 ms
 ===============================================================
 

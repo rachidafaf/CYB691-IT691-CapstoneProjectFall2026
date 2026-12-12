@@ -1,14 +1,14 @@
 {
-  "timestamp": "2026-11-20T18:34:15.629742+00:00",
-  "input_source": "../tmp/telemetry.db",
+  "timestamp": "2026-12-12T03:19:31.958250+00:00",
+  "input_source": "../../telemetry.db",
   "workload_and_hardware": {
-    "operating_system": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.36",
+    "operating_system": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
     "cpu_architecture": "x86_64",
-    "processor": "",
-    "logical_cpus": 16,
-    "python_version": "3.12.8",
+    "processor": "x86_64",
+    "logical_cpus": 2,
+    "python_version": "3.13.18",
     "total_records_evaluated": 270,
-    "total_execution_time_ms": 5254.23
+    "total_execution_time_ms": 2290.77
   },
   "timing_definitions": {
     "training_time_avg_ms": "mean wall time of model.fit on one oversampled training fold",
@@ -17,12 +17,13 @@
     "total_execution_time_ms": "whole ml_detector.py run including loading, all evaluations and I/O"
   },
   "ground_truth": {
-    "source": "infrastructure/extracted_handoff/ot_telemetry_handoff_2026-11-14/scenario_file.csv",
+    "source": "../../../repo/infrastructure/extracted_handoff/ot_telemetry_handoff_2026-11-14/scenario_file.csv",
     "scenario_id": "scenario_file",
     "label_definition": "label = 1 if the generator logged the action as not authorized (authorized = 0/no)",
-    "status": "generator CSV (as delivered)",
-    "confirmed_by": null,
-    "confirmed_on": null,
+    "status": "generator CSV (confirmed against the run log)",
+    "confirmed_by": "Erick Espinosa",
+    "confirmed_on": "2026-11-14",
+    "confirmation_basis": "README section 8, task 3 (owner Erick Espinosa; done, update of 2026-11-14) and docs/ablation-results.md (scenario CSV confirmed by Erick as matching the commands actually sent).",
     "events_labelled": 270,
     "events_excluded_unlabelled": [
       "MODBUS-EVT-0271",
@@ -138,7 +139,7 @@
       "unit_id",
       "pdu_length_bytes"
     ],
-    "ground_truth_method": "Scenario/action record (infrastructure/extracted_handoff/ot_telemetry_handoff_2026-11-14/scenario_file.csv): 1 = action logged as not authorized, 0 = authorized action"
+    "ground_truth_method": "Scenario/action record (../../../repo/infrastructure/extracted_handoff/ot_telemetry_handoff_2026-11-14/scenario_file.csv): 1 = action logged as not authorized, 0 = authorized action"
   },
   "supervised_models": {
     "Random Forest Classifier": {
@@ -155,9 +156,9 @@
         "fn": 44,
         "tp": 46
       },
-      "training_time_avg_ms": 61.053,
-      "prediction_latency_per_sample_ms": 0.0338,
-      "inference_latency_per_sample_ms": 0.0338,
+      "training_time_avg_ms": 27.952,
+      "prediction_latency_per_sample_ms": 0.0173,
+      "inference_latency_per_sample_ms": 0.0173,
       "meets_recall_target": false,
       "meets_fpr_target": false,
       "folds": [
@@ -254,9 +255,9 @@
         "fn": 39,
         "tp": 51
       },
-      "training_time_avg_ms": 0.894,
-      "prediction_latency_per_sample_ms": 0.0023,
-      "inference_latency_per_sample_ms": 0.0023,
+      "training_time_avg_ms": 0.516,
+      "prediction_latency_per_sample_ms": 0.0012,
+      "inference_latency_per_sample_ms": 0.0012,
       "meets_recall_target": false,
       "meets_fpr_target": false,
       "folds": [
@@ -353,9 +354,9 @@
         "fn": 30,
         "tp": 60
       },
-      "training_time_avg_ms": 7.954,
-      "prediction_latency_per_sample_ms": 0.0158,
-      "inference_latency_per_sample_ms": 0.0158,
+      "training_time_avg_ms": 1.795,
+      "prediction_latency_per_sample_ms": 0.0077,
+      "inference_latency_per_sample_ms": 0.0077,
       "meets_recall_target": false,
       "meets_fpr_target": false,
       "folds": [
@@ -463,9 +464,9 @@
             "fn": 44,
             "tp": 46
           },
-          "training_time_avg_ms": 61.053,
-          "prediction_latency_per_sample_ms": 0.0338,
-          "inference_latency_per_sample_ms": 0.0338,
+          "training_time_avg_ms": 27.952,
+          "prediction_latency_per_sample_ms": 0.0173,
+          "inference_latency_per_sample_ms": 0.0173,
           "meets_recall_target": false,
           "meets_fpr_target": false,
           "folds": [
@@ -562,9 +563,9 @@
             "fn": 39,
             "tp": 51
           },
-          "training_time_avg_ms": 0.894,
-          "prediction_latency_per_sample_ms": 0.0023,
-          "inference_latency_per_sample_ms": 0.0023,
+          "training_time_avg_ms": 0.516,
+          "prediction_latency_per_sample_ms": 0.0012,
+          "inference_latency_per_sample_ms": 0.0012,
           "meets_recall_target": false,
           "meets_fpr_target": false,
           "folds": [
@@ -661,9 +662,9 @@
             "fn": 30,
             "tp": 60
           },
-          "training_time_avg_ms": 7.954,
-          "prediction_latency_per_sample_ms": 0.0158,
-          "inference_latency_per_sample_ms": 0.0158,
+          "training_time_avg_ms": 1.795,
+          "prediction_latency_per_sample_ms": 0.0077,
+          "inference_latency_per_sample_ms": 0.0077,
           "meets_recall_target": false,
           "meets_fpr_target": false,
           "folds": [
@@ -755,9 +756,9 @@
             "fn": 43,
             "tp": 47
           },
-          "training_time_avg_ms": 58.278,
-          "prediction_latency_per_sample_ms": 0.0425,
-          "inference_latency_per_sample_ms": 0.0425,
+          "training_time_avg_ms": 27.137,
+          "prediction_latency_per_sample_ms": 0.0216,
+          "inference_latency_per_sample_ms": 0.0216,
           "meets_recall_target": false,
           "meets_fpr_target": false,
           "folds": [
@@ -838,9 +839,9 @@
             "fn": 32,
             "tp": 58
           },
-          "training_time_avg_ms": 1.099,
-          "prediction_latency_per_sample_ms": 0.0038,
-          "inference_latency_per_sample_ms": 0.0038,
+          "training_time_avg_ms": 0.48,
+          "prediction_latency_per_sample_ms": 0.0016,
+          "inference_latency_per_sample_ms": 0.0016,
           "meets_recall_target": false,
           "meets_fpr_target": false,
           "folds": [
@@ -921,9 +922,9 @@
             "fn": 1,
             "tp": 89
           },
-          "training_time_avg_ms": 7.883,
-          "prediction_latency_per_sample_ms": 0.0195,
-          "inference_latency_per_sample_ms": 0.0195,
+          "training_time_avg_ms": 1.838,
+          "prediction_latency_per_sample_ms": 0.0082,
+          "inference_latency_per_sample_ms": 0.0082,
           "meets_recall_target": true,
           "meets_fpr_target": false,
           "folds": [
@@ -1013,9 +1014,9 @@
             "fn": 47,
             "tp": 43
           },
-          "training_time_avg_ms": 61.609,
-          "prediction_latency_per_sample_ms": 0.0335,
-          "inference_latency_per_sample_ms": 0.0335,
+          "training_time_avg_ms": 27.47,
+          "prediction_latency_per_sample_ms": 0.0181,
+          "inference_latency_per_sample_ms": 0.0181,
           "meets_recall_target": false,
           "meets_fpr_target": false,
           "folds": [
@@ -1111,9 +1112,9 @@
             "fn": 39,
             "tp": 51
           },
-          "training_time_avg_ms": 1.122,
-          "prediction_latency_per_sample_ms": 0.0036,
-          "inference_latency_per_sample_ms": 0.0036,
+          "training_time_avg_ms": 0.476,
+          "prediction_latency_per_sample_ms": 0.0012,
+          "inference_latency_per_sample_ms": 0.0012,
           "meets_recall_target": false,
           "meets_fpr_target": false,
           "folds": [
@@ -1209,9 +1210,9 @@
             "fn": 28,
             "tp": 62
           },
-          "training_time_avg_ms": 6.591,
-          "prediction_latency_per_sample_ms": 0.0192,
-          "inference_latency_per_sample_ms": 0.0192,
+          "training_time_avg_ms": 1.72,
+          "prediction_latency_per_sample_ms": 0.0075,
+          "inference_latency_per_sample_ms": 0.0075,
           "meets_recall_target": false,
           "meets_fpr_target": false,
           "folds": [
@@ -1303,9 +1304,9 @@
             "fn": 49,
             "tp": 41
           },
-          "training_time_avg_ms": 66.724,
-          "prediction_latency_per_sample_ms": 0.0458,
-          "inference_latency_per_sample_ms": 0.0458,
+          "training_time_avg_ms": 27.881,
+          "prediction_latency_per_sample_ms": 0.0229,
+          "inference_latency_per_sample_ms": 0.0229,
           "meets_recall_target": false,
           "meets_fpr_target": false,
           "folds": [
@@ -1385,9 +1386,9 @@
             "fn": 33,
             "tp": 57
           },
-          "training_time_avg_ms": 0.912,
-          "prediction_latency_per_sample_ms": 0.003,
-          "inference_latency_per_sample_ms": 0.003,
+          "training_time_avg_ms": 0.473,
+          "prediction_latency_per_sample_ms": 0.0016,
+          "inference_latency_per_sample_ms": 0.0016,
           "meets_recall_target": false,
           "meets_fpr_target": false,
           "folds": [
@@ -1467,9 +1468,9 @@
             "fn": 1,
             "tp": 89
           },
-          "training_time_avg_ms": 9.716,
-          "prediction_latency_per_sample_ms": 0.0221,
-          "inference_latency_per_sample_ms": 0.0221,
+          "training_time_avg_ms": 1.815,
+          "prediction_latency_per_sample_ms": 0.0083,
+          "inference_latency_per_sample_ms": 0.0083,
           "meets_recall_target": true,
           "meets_fpr_target": false,
           "folds": [
@@ -1563,9 +1564,9 @@
             "fn": 45,
             "tp": 45
           },
-          "training_time_avg_ms": 58.47,
-          "prediction_latency_per_sample_ms": 0.0336,
-          "inference_latency_per_sample_ms": 0.0336,
+          "training_time_avg_ms": 27.197,
+          "prediction_latency_per_sample_ms": 0.0168,
+          "inference_latency_per_sample_ms": 0.0168,
           "meets_recall_target": false,
           "meets_fpr_target": false,
           "folds": [
@@ -1663,9 +1664,9 @@
             "fn": 39,
             "tp": 51
           },
-          "training_time_avg_ms": 0.955,
-          "prediction_latency_per_sample_ms": 0.0026,
-          "inference_latency_per_sample_ms": 0.0026,
+          "training_time_avg_ms": 0.501,
+          "prediction_latency_per_sample_ms": 0.0012,
+          "inference_latency_per_sample_ms": 0.0012,
           "meets_recall_target": false,
           "meets_fpr_target": false,
           "folds": [
@@ -1763,9 +1764,9 @@
             "fn": 32,
             "tp": 58
           },
-          "training_time_avg_ms": 5.692,
-          "prediction_latency_per_sample_ms": 0.0314,
-          "inference_latency_per_sample_ms": 0.0314,
+          "training_time_avg_ms": 1.795,
+          "prediction_latency_per_sample_ms": 0.0081,
+          "inference_latency_per_sample_ms": 0.0081,
           "meets_recall_target": false,
           "meets_fpr_target": false,
           "folds": [
@@ -1857,9 +1858,9 @@
             "fn": 44,
             "tp": 46
           },
-          "training_time_avg_ms": 62.93,
-          "prediction_latency_per_sample_ms": 0.0469,
-          "inference_latency_per_sample_ms": 0.0469,
+          "training_time_avg_ms": 27.264,
+          "prediction_latency_per_sample_ms": 0.0211,
+          "inference_latency_per_sample_ms": 0.0211,
           "meets_recall_target": false,
           "meets_fpr_target": false,
           "folds": [
@@ -1941,9 +1942,9 @@
             "fn": 32,
             "tp": 58
           },
-          "training_time_avg_ms": 1.065,
-          "prediction_latency_per_sample_ms": 0.0048,
-          "inference_latency_per_sample_ms": 0.0048,
+          "training_time_avg_ms": 0.485,
+          "prediction_latency_per_sample_ms": 0.0016,
+          "inference_latency_per_sample_ms": 0.0016,
           "meets_recall_target": false,
           "meets_fpr_target": false,
           "folds": [
@@ -2025,9 +2026,9 @@
             "fn": 1,
             "tp": 89
           },
-          "training_time_avg_ms": 4.459,
-          "prediction_latency_per_sample_ms": 0.0214,
-          "inference_latency_per_sample_ms": 0.0214,
+          "training_time_avg_ms": 1.866,
+          "prediction_latency_per_sample_ms": 0.0088,
+          "inference_latency_per_sample_ms": 0.0088,
           "meets_recall_target": true,
           "meets_fpr_target": false,
           "folds": [
@@ -2129,9 +2130,9 @@
             "fn": 43,
             "tp": 47
           },
-          "training_time_avg_ms": 65.334,
-          "prediction_latency_per_sample_ms": 0.0357,
-          "inference_latency_per_sample_ms": 0.0357,
+          "training_time_avg_ms": 27.172,
+          "prediction_latency_per_sample_ms": 0.017,
+          "inference_latency_per_sample_ms": 0.017,
           "meets_recall_target": false,
           "meets_fpr_target": false,
           "folds": [
@@ -2233,9 +2234,9 @@
             "fn": 39,
             "tp": 51
           },
-          "training_time_avg_ms": 1.135,
-          "prediction_latency_per_sample_ms": 0.0031,
-          "inference_latency_per_sample_ms": 0.0031,
+          "training_time_avg_ms": 0.515,
+          "prediction_latency_per_sample_ms": 0.0012,
+          "inference_latency_per_sample_ms": 0.0012,
           "meets_recall_target": false,
           "meets_fpr_target": false,
           "folds": [
@@ -2337,9 +2338,9 @@
             "fn": 45,
             "tp": 45
           },
-          "training_time_avg_ms": 4.7,
-          "prediction_latency_per_sample_ms": 0.0175,
-          "inference_latency_per_sample_ms": 0.0175,
+          "training_time_avg_ms": 1.908,
+          "prediction_latency_per_sample_ms": 0.0089,
+          "inference_latency_per_sample_ms": 0.0089,
           "meets_recall_target": false,
           "meets_fpr_target": false,
           "folds": [
@@ -2431,9 +2432,9 @@
             "fn": 44,
             "tp": 46
           },
-          "training_time_avg_ms": 62.2,
-          "prediction_latency_per_sample_ms": 0.044,
-          "inference_latency_per_sample_ms": 0.044,
+          "training_time_avg_ms": 27.393,
+          "prediction_latency_per_sample_ms": 0.0226,
+          "inference_latency_per_sample_ms": 0.0226,
           "meets_recall_target": false,
           "meets_fpr_target": false,
           "folds": [
@@ -2519,9 +2520,9 @@
             "fn": 32,
             "tp": 58
           },
-          "training_time_avg_ms": 1.068,
-          "prediction_latency_per_sample_ms": 0.0036,
-          "inference_latency_per_sample_ms": 0.0036,
+          "training_time_avg_ms": 0.537,
+          "prediction_latency_per_sample_ms": 0.0016,
+          "inference_latency_per_sample_ms": 0.0016,
           "meets_recall_target": false,
           "meets_fpr_target": false,
           "folds": [
@@ -2607,9 +2608,9 @@
             "fn": 1,
             "tp": 89
           },
-          "training_time_avg_ms": 8.002,
-          "prediction_latency_per_sample_ms": 0.0245,
-          "inference_latency_per_sample_ms": 0.0245,
+          "training_time_avg_ms": 2.013,
+          "prediction_latency_per_sample_ms": 0.0097,
+          "inference_latency_per_sample_ms": 0.0097,
           "meets_recall_target": true,
           "meets_fpr_target": false,
           "folds": [
@@ -2701,9 +2702,9 @@
             "fn": 45,
             "tp": 45
           },
-          "training_time_avg_ms": 57.427,
-          "prediction_latency_per_sample_ms": 0.032,
-          "inference_latency_per_sample_ms": 0.032,
+          "training_time_avg_ms": 24.763,
+          "prediction_latency_per_sample_ms": 0.0159,
+          "inference_latency_per_sample_ms": 0.0159,
           "meets_recall_target": false,
           "meets_fpr_target": false,
           "folds": [
@@ -2800,9 +2801,9 @@
             "fn": 57,
             "tp": 33
           },
-          "training_time_avg_ms": 0.843,
-          "prediction_latency_per_sample_ms": 0.0022,
-          "inference_latency_per_sample_ms": 0.0022,
+          "training_time_avg_ms": 0.41,
+          "prediction_latency_per_sample_ms": 0.0012,
+          "inference_latency_per_sample_ms": 0.0012,
           "meets_recall_target": false,
           "meets_fpr_target": false,
           "folds": [
@@ -2899,9 +2900,9 @@
             "fn": 46,
             "tp": 44
           },
-          "training_time_avg_ms": 11.024,
-          "prediction_latency_per_sample_ms": 0.0243,
-          "inference_latency_per_sample_ms": 0.0243,
+          "training_time_avg_ms": 1.955,
+          "prediction_latency_per_sample_ms": 0.0084,
+          "inference_latency_per_sample_ms": 0.0084,
           "meets_recall_target": false,
           "meets_fpr_target": false,
           "folds": [
@@ -2993,9 +2994,9 @@
             "fn": 45,
             "tp": 45
           },
-          "training_time_avg_ms": 52.294,
-          "prediction_latency_per_sample_ms": 0.0419,
-          "inference_latency_per_sample_ms": 0.0419,
+          "training_time_avg_ms": 24.827,
+          "prediction_latency_per_sample_ms": 0.0211,
+          "inference_latency_per_sample_ms": 0.0211,
           "meets_recall_target": false,
           "meets_fpr_target": false,
           "folds": [
@@ -3076,9 +3077,9 @@
             "fn": 60,
             "tp": 30
           },
-          "training_time_avg_ms": 0.799,
-          "prediction_latency_per_sample_ms": 0.003,
-          "inference_latency_per_sample_ms": 0.003,
+          "training_time_avg_ms": 0.397,
+          "prediction_latency_per_sample_ms": 0.0015,
+          "inference_latency_per_sample_ms": 0.0015,
           "meets_recall_target": false,
           "meets_fpr_target": false,
           "folds": [
@@ -3159,9 +3160,9 @@
             "fn": 60,
             "tp": 30
           },
-          "training_time_avg_ms": 8.024,
-          "prediction_latency_per_sample_ms": 0.0153,
-          "inference_latency_per_sample_ms": 0.0153,
+          "training_time_avg_ms": 1.88,
+          "prediction_latency_per_sample_ms": 0.0094,
+          "inference_latency_per_sample_ms": 0.0094,
           "meets_recall_target": false,
           "meets_fpr_target": false,
           "folds": [
@@ -3241,9 +3242,9 @@
       "fn": 76,
       "tp": 14
     },
-    "fit_time_total_ms": 144.149,
-    "prediction_latency_per_sample_ms": 0.0105,
-    "inference_latency_per_sample_ms": 0.0105
+    "fit_time_total_ms": 62.496,
+    "prediction_latency_per_sample_ms": 0.007,
+    "inference_latency_per_sample_ms": 0.007
   },
   "rule_baseline": {
     "model_type": "Rule baseline: function code in {5, 6, 15, 16}",

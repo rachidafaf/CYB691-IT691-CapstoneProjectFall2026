@@ -1,3 +1,6 @@
+SUPERSEDED (notice added 2026-12-11). This is the Week 7 discussion post as submitted; the text below it is unchanged.
+The final testbed is the Azure environment described in infrastructure/README.md (iptables and Suricata on one firewall/sensor VM, a pymodbus PLC). Docker/pfSense/OpenPLC were not the final design, and the telemetry in the evidence handoffs is real traffic captured from that testbed, produced by the team's scripted traffic generator, not synthetic data.
+
 	• Week 7 Discussion: Technical Design, Tools, Data, and Authorization
 	• 1. Proposed Technical Design of the Practical Component
 	Our capstone project investigates cyber-physical threat monitoring and command containment in Operational Technology (OT) networks running the legacy Modbus TCP protocol. The practical component is structured across a 4-layer technical pipeline where each member leads a dedicated functional stage:

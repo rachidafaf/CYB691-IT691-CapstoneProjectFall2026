@@ -1,20 +1,20 @@
 # Research Synthesis — Working Notes (Team 4)
 
 **Purpose:** support README 2 and the Report 2 literature section with a method-level comparison of prior work, and record what each source changes in our experiment.  
-**Status (2026-11-01):** draft. Bibliographic metadata was checked against publisher, DOI or Crossref records. **Findings were checked only against abstracts and publisher summaries.** Before Report 2, each source's owner must read the full paper, confirm or correct the "Finding" and "Limitation" cells, and add page-level citations.
+**Status (2026-12-11):** Bibliographic metadata was checked against publisher, DOI or Crossref records on 2026-11-01 and again on 2026-12-11. The 2026-11-01 draft checked findings only against abstracts and publisher summaries. On 2026-12-11 an AI assistant (Claude Sonnet 5.5, working for the final paper) compared the details of each source below, and the statements the final paper attributes to it, with the publisher, DOI or proceedings page; it read the document itself for Goldenberg & Wool 2013 and Arp et al. 2022, and the abstract or publisher page for the other eight. Reading of the full papers by the team is reported complete by Rachid Afaf (2026-12-11). The readers are not named in this repository, the "Finding" and "Limitation" cells below are as drafted on 2026-11-01, and page-level citations have not been added.
 
-| # | Source (IEEE number in README) | Type | Metadata check | Full text read by | Due |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | Goldenberg & Wool 2013 [8] | Journal (IJCIP) | DOI 10.1016/j.ijcip.2013.05.001 | — | Nov 13 |
-| 2 | Gao & Morris 2014 [7] | Journal (JDFSL) | DOI 10.15394/jdfsl.2014.1162 | — | Nov 13 |
-| 3 | Morris & Gao 2014 [9] | Book chapter (IFIP AICT 441) | DOI 10.1007/978-3-662-45355-1_5, pp. 65–78 | — | Nov 13 |
-| 4 | Lemay & Fernandez 2016 [10] | Workshop (USENIX CSET '16) | USENIX programme page | — | Nov 13 |
-| 5 | Beaver et al. 2013 [11] | Conference (ICMLA) | DOI 10.1109/ICMLA.2013.105, pp. 54–59 | — | Nov 13 |
-| 6 | Arp et al. 2022 [12] | Conference (USENIX Security) | USENIX page, pp. 3971–3988 | — | Nov 13 |
-| 7 | Santos et al. 2018 [13] | Magazine (IEEE CIM, peer-reviewed) | DOI 10.1109/MCI.2018.2866730 | — | Nov 13 |
-| 8 | Sommer & Paxson 2010 [14] | Conference (IEEE S&P) | DOI 10.1109/SP.2010.25 | — | Nov 13 |
-| 9 | Liu, Ting & Zhou 2008 [15] | Conference (IEEE ICDM) | DOI 10.1109/ICDM.2008.17 | — | Nov 13 |
-| 10 | Williams 1994 [2] | Journal (Computers in Industry) | DOI 10.1016/0166-3615(94)90017-5 | — | Nov 13 |
+| # | Source (IEEE number in README) | Type | Metadata check | Checked 2026-12-11 (assistant) | Full text read by | Due |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | Goldenberg & Wool 2013 [8] | Journal (IJCIP) | DOI 10.1016/j.ijcip.2013.05.001 | document itself | Reported complete (Rachid Afaf, 2026-12-11); reader not named | Nov 13 |
+| 2 | Gao & Morris 2014 [7] | Journal (JDFSL) | DOI 10.15394/jdfsl.2014.1162 | abstract / publisher page | Reported complete (Rachid Afaf, 2026-12-11); reader not named | Nov 13 |
+| 3 | Morris & Gao 2014 [9] | Book chapter (IFIP AICT 441) | DOI 10.1007/978-3-662-45355-1_5, pp. 65–78 | abstract / publisher page | Reported complete (Rachid Afaf, 2026-12-11); reader not named | Nov 13 |
+| 4 | Lemay & Fernandez 2016 [10] | Workshop (USENIX CSET '16) | USENIX programme page | abstract / publisher page | Reported complete (Rachid Afaf, 2026-12-11); reader not named | Nov 13 |
+| 5 | Beaver et al. 2013 [11] | Conference (ICMLA) | DOI 10.1109/ICMLA.2013.105, pp. 54–59 | abstract / publisher page | Reported complete (Rachid Afaf, 2026-12-11); reader not named | Nov 13 |
+| 6 | Arp et al. 2022 [12] | Conference (USENIX Security) | USENIX page, pp. 3971–3988 | document itself | Reported complete (Rachid Afaf, 2026-12-11); reader not named | Nov 13 |
+| 7 | Santos et al. 2018 [13] | Magazine (IEEE CIM, peer-reviewed) | DOI 10.1109/MCI.2018.2866730 | abstract / publisher page | Reported complete (Rachid Afaf, 2026-12-11); reader not named | Nov 13 |
+| 8 | Sommer & Paxson 2010 [14] | Conference (IEEE S&P) | DOI 10.1109/SP.2010.25 | abstract / publisher page | Reported complete (Rachid Afaf, 2026-12-11); reader not named | Nov 13 |
+| 9 | Liu, Ting & Zhou 2008 [15] | Conference (IEEE ICDM) | DOI 10.1109/ICDM.2008.17 | abstract / publisher page | Reported complete (Rachid Afaf, 2026-12-11); reader not named | Nov 13 |
+| 10 | Williams 1994 [2] | Journal (Computers in Industry) | DOI 10.1016/0166-3615(94)90017-5 | abstract / publisher page | Reported complete (Rachid Afaf, 2026-12-11); reader not named | Nov 13 |
 
 ---
 

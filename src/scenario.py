@@ -26,6 +26,11 @@ records when the command was SENT, not when the sensor saw it) otherwise matches
 nearest Modbus event from the same source IP with the same function code within
 CYB691_SCENARIO_MATCH_TOLERANCE_S seconds (default 2). Each event matches at most one action.
 
+Confirmation. A generator CSV is "as delivered" until the team confirms it against the run log.
+data/scenario_confirmations.json records who confirmed which CSV. A confirmation is bound to one file
+by the SHA-256 of its content with CRLF read as LF (git may store either line ending), so editing the
+CSV withdraws it and the validator warns again. CYB691_SCENARIO_CONFIRMATIONS overrides the path.
+
   python src/scenario.py infrastructure/logs/scenario_file.csv [data/normalized_telemetry.json]
 prints how many actions match events, and why the others do not.
 ===============================================================================
@@ -83,6 +88,32 @@ _CSV_COLUMNS = {
 }
 _YES, _NO = {"1", "yes", "y", "true", "t"}, {"0", "no", "n", "false", "f"}
 
+DEFAULT_CONFIRMATIONS_PATH = os.path.join(REPO_ROOT, "data", "scenario_confirmations.json")
+AS_DELIVERED = "generator CSV (as delivered)"
+CONFIRMED = "generator CSV (confirmed against the run log)"
+
+
+def csv_content_sha256(raw: bytes) -> str:
+    """SHA-256 of a scenario CSV with CRLF read as LF, so the Windows and Linux forms of one file agree."""
+    return hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()
+
+
+def find_confirmation(content_sha256, path=None):
+    """The confirmation record for a CSV with this content hash, or None.
+
+    A record counts only if it names who confirmed it. A missing or unreadable file means no confirmation.
+    """
+    path = path or os.environ.get("CYB691_SCENARIO_CONFIRMATIONS") or DEFAULT_CONFIRMATIONS_PATH
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            doc = json.load(f)
+    except (OSError, ValueError):
+        return None
+    for c in (doc.get("confirmations") or []) if isinstance(doc, dict) else []:
+        if isinstance(c, dict) and c.get("scenario_csv_sha256_lf") == content_sha256 and c.get("confirmed_by"):
+            return c
+    return None
+
 
 def _col(row, key):
     for name in _CSV_COLUMNS[key]:
@@ -94,7 +125,10 @@ def _col(row, key):
 def load_scenario_csv(path):
     """Converts a generator scenario CSV into the scenario-record structure used here."""
     with open(path, "rb") as f:
-        sha = hashlib.sha256(f.read()).hexdigest()
+        raw = f.read()
+    sha = hashlib.sha256(raw).hexdigest()
+    lf_sha = csv_content_sha256(raw)
+    confirmation = find_confirmation(lf_sha)
     actions = []
     with open(path, "r", encoding="utf-8-sig", newline="") as f:
         reader = csv.DictReader(f)
@@ -125,9 +159,14 @@ def load_scenario_csv(path):
     return {
         "schema": "cyb691-scenario-actions/1.0",
         "scenario_id": os.path.splitext(os.path.basename(path))[0],
-        "capture": {"scenario_csv": os.path.relpath(path, REPO_ROOT).replace(os.sep, "/"), "scenario_csv_sha256": sha},
+        "capture": {"scenario_csv": os.path.relpath(path, REPO_ROOT).replace(os.sep, "/"), "scenario_csv_sha256": sha,
+                    "scenario_csv_sha256_lf": lf_sha},
         "label_definition": "label = 1 if the generator logged the action as not authorized (authorized = 0/no)",
-        "provenance": {"status": "generator CSV (as delivered)", "confirmed_by": None, "confirmed_on": None},
+        "provenance": ({"status": CONFIRMED, "confirmed_by": confirmation["confirmed_by"],
+                        "confirmed_on": confirmation.get("confirmed_on"), "basis": confirmation.get("basis"),
+                        "recorded_by": confirmation.get("recorded_by"), "recorded_on": confirmation.get("recorded_on")}
+                       if confirmation else
+                       {"status": AS_DELIVERED, "confirmed_by": None, "confirmed_on": None}),
         "actions": actions,
     }
 
@@ -259,6 +298,7 @@ def provenance_summary(scenario, path=None):
         "status": prov.get("status"),
         "confirmed_by": prov.get("confirmed_by"),
         "confirmed_on": prov.get("confirmed_on"),
+        "confirmation_basis": prov.get("basis"),
     }
 
 

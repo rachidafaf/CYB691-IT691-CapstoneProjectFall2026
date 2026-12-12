@@ -1,10 +1,15 @@
 {
   "handoff": "ot_telemetry_handoff_2026-11-07",
   "capture_date": "2026-11-07",
-  "generated_at_utc": "2026-11-14T22:44:18.226520+00:00",
+  "generated_at_utc": "2026-12-12T03:24:19.210363+00:00",
   "ground_truth": {
     "authorized_ip": "10.0.1.10",
     "unauthorized_ip": "10.0.1.20"
+  },
+  "matrix_source": {
+    "kind": "stored raw_matrix (PostgreSQL query not re-run)",
+    "from": "ablation_summary.json",
+    "stored_generated_at_utc": "2026-11-14T22:44:18.226520+00:00"
   },
   "containment": {
     "unauth_reached_plc_flat": 90,
@@ -14,8 +19,10 @@
   },
   "detection_on_flat": {
     "population": 90,
+    "ground_truth_note": "firewall_source + suricata use SOURCE-IP truth on 'population'; ml uses SCENARIO authorized-flag on its own labelled set (see ml.labelled_records and ml.content_rule)",
     "firewall_source": {
-      "recall_pct": 103.3,
+      "recall_pct": 100.0,
+      "raw_drop_lines": 93,
       "fpr_pct": 0.0
     },
     "suricata": {
@@ -25,7 +32,7 @@
     },
     "ml": {
       "available": true,
-      "n_models": 18,
+      "n_models": 30,
       "models": [
         {
           "model": "Random Forest Classifier",
@@ -127,8 +134,8 @@
           "model": "Random Forest Classifier",
           "feature_set": "report1_all_six",
           "cv": "stratified_kfold",
-          "recall_pct": 26.56,
-          "fpr_pct": 49.62,
+          "recall_pct": 28.12,
+          "fpr_pct": 50.38,
           "accuracy_pct": 42.64
         },
         {
@@ -151,8 +158,8 @@
           "model": "Random Forest Classifier",
           "feature_set": "report1_all_six",
           "cv": "leave_one_run_out",
-          "recall_pct": 28.12,
-          "fpr_pct": 42.11,
+          "recall_pct": 25.0,
+          "fpr_pct": 40.6,
           "accuracy_pct": 48.22
         },
         {
@@ -160,8 +167,8 @@
           "feature_set": "report1_all_six",
           "cv": "leave_one_run_out",
           "recall_pct": 53.12,
-          "fpr_pct": 37.59,
-          "accuracy_pct": 59.39
+          "fpr_pct": 38.35,
+          "accuracy_pct": 58.88
         },
         {
           "model": "Support Vector Machine (SVM)",
@@ -170,6 +177,102 @@
           "recall_pct": 25.0,
           "fpr_pct": 19.55,
           "accuracy_pct": 62.44
+        },
+        {
+          "model": "Random Forest Classifier",
+          "feature_set": "content",
+          "cv": "stratified_kfold",
+          "recall_pct": 21.88,
+          "fpr_pct": 48.12,
+          "accuracy_pct": 42.13
+        },
+        {
+          "model": "Decision Tree Classifier",
+          "feature_set": "content",
+          "cv": "stratified_kfold",
+          "recall_pct": 54.69,
+          "fpr_pct": 60.9,
+          "accuracy_pct": 44.16
+        },
+        {
+          "model": "Support Vector Machine (SVM)",
+          "feature_set": "content",
+          "cv": "stratified_kfold",
+          "recall_pct": 42.19,
+          "fpr_pct": 54.14,
+          "accuracy_pct": 44.67
+        },
+        {
+          "model": "Random Forest Classifier",
+          "feature_set": "content",
+          "cv": "leave_one_run_out",
+          "recall_pct": 23.44,
+          "fpr_pct": 39.1,
+          "accuracy_pct": 48.73
+        },
+        {
+          "model": "Decision Tree Classifier",
+          "feature_set": "content",
+          "cv": "leave_one_run_out",
+          "recall_pct": 53.12,
+          "fpr_pct": 37.59,
+          "accuracy_pct": 59.39
+        },
+        {
+          "model": "Support Vector Machine (SVM)",
+          "feature_set": "content",
+          "cv": "leave_one_run_out",
+          "recall_pct": 25.0,
+          "fpr_pct": 20.3,
+          "accuracy_pct": 61.93
+        },
+        {
+          "model": "Random Forest Classifier",
+          "feature_set": "content_only",
+          "cv": "stratified_kfold",
+          "recall_pct": 59.38,
+          "fpr_pct": 72.18,
+          "accuracy_pct": 38.07
+        },
+        {
+          "model": "Decision Tree Classifier",
+          "feature_set": "content_only",
+          "cv": "stratified_kfold",
+          "recall_pct": 35.94,
+          "fpr_pct": 54.14,
+          "accuracy_pct": 42.64
+        },
+        {
+          "model": "Support Vector Machine (SVM)",
+          "feature_set": "content_only",
+          "cv": "stratified_kfold",
+          "recall_pct": 67.19,
+          "fpr_pct": 72.18,
+          "accuracy_pct": 40.61
+        },
+        {
+          "model": "Random Forest Classifier",
+          "feature_set": "content_only",
+          "cv": "leave_one_run_out",
+          "recall_pct": 54.69,
+          "fpr_pct": 51.88,
+          "accuracy_pct": 50.25
+        },
+        {
+          "model": "Decision Tree Classifier",
+          "feature_set": "content_only",
+          "cv": "leave_one_run_out",
+          "recall_pct": 39.06,
+          "fpr_pct": 46.62,
+          "accuracy_pct": 48.73
+        },
+        {
+          "model": "Support Vector Machine (SVM)",
+          "feature_set": "content_only",
+          "cv": "leave_one_run_out",
+          "recall_pct": 87.5,
+          "fpr_pct": 84.21,
+          "accuracy_pct": 39.09
         }
       ],
       "best_supervised": {
@@ -181,22 +284,26 @@
         "accuracy_pct": 62.44
       },
       "accuracy_range_pct": [
-        42.64,
+        38.07,
         62.44
       ],
       "recall_range_pct": [
-        23.44,
-        60.94
+        21.88,
+        87.5
       ],
       "rule_baseline": {
         "recall_pct": 64.06,
         "fpr_pct": 69.92
       },
+      "content_rule": {
+        "recall_pct": 6.25,
+        "fpr_pct": 7.52
+      },
       "isolation_forest": {
-        "flagged": 81,
+        "flagged": 82,
         "total": 197,
         "recall_pct": 39.06,
-        "fpr_pct": 42.11
+        "fpr_pct": 42.86
       },
       "labelled_records": {
         "total": 197,
@@ -217,6 +324,7 @@
   "findings": [
     "No Suricata alerts in the layered phase: the firewall drops WS packets before DPI inspects them, so the IDS has no visibility into contained traffic.",
     "Edge-collector LOCAL_ALERT fires on 120/180 authorized commands (high false-positive heuristic); not part of the layered controls.",
-    "ML operates at chance: best model recall 25.0% vs FPR 19.55% (recall approx FPR = no discriminative signal)."
+    "ML operates at chance: best model recall 25.0% vs FPR 19.55% (recall approx FPR = no discriminative signal).",
+    "Detection ladder uses TWO ground truths: source-IP (firewall/Suricata rows) and scenario authorized-flag (ML/content-rule rows, which include insider anomalies from the authorized host). The content layer's overall recall is diluted by source-only unauthorized writes it cannot see by design - those are the firewall's 100%-contained class. See the per-class breakdown."
   ]
 }

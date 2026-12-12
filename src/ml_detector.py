@@ -447,6 +447,9 @@ def main():
     prov = provenance_summary(scenario, args.scenario)
     if prov.get("confirmed_by") is None:
         print(f"[!] Scenario record status: {prov.get('status')} (not yet confirmed by the team)")
+    else:
+        print(f"[+] Scenario record status: {prov.get('status')}; confirmed by {prov.get('confirmed_by')}"
+              f"{' on ' + prov['confirmed_on'] if prov.get('confirmed_on') else ''}")
 
     known = [l for l in labels if l != UNLABELED]
     if len(known) < 2 or len(set(known)) < 2:

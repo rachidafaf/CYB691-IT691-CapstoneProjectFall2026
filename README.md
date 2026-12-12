@@ -19,7 +19,7 @@
 > - **Read-back verification** — [`docs/readback-verification.md`](docs/readback-verification.md): all four write cases (C3–C6) confirmed to change PLC state on the pymodbus PLC — resolving the Report 1 "no write succeeded" finding.
 > - **Cross-layer correlation** — `correlate_telemetry.py` → `data/runs/<handoff>/correlated_results.csv`: per-action firewall decision / Suricata observation / outcome, joined by `run_id`/`case_id` and UTC timestamps.
 > - **Deployed versions** recorded in each handoff `versions.txt`; testbed described in [`infrastructure/README.md`](infrastructure/README.md) §1.
-> - **Full Report 2 (graded deliverable):** [`docs/Team4_Progress_Report_2.docx`](docs/Team4_Progress_Report_2.docx).
+> - **Full Report 2 (graded deliverable):** submitted through Brightspace; the course `.docx` files are not stored in this repository.
 
 ---
 
@@ -35,7 +35,8 @@
 | Testbed tooling | `infrastructure/traffic_generator.py`, `infrastructure/verify_readback.py`, `infrastructure/correlate_telemetry.py` |
 | Telemetry handoffs (sanitized evidence) | `infrastructure/logs/ot_telemetry_handoff_<date>.tar.gz` + `.tar.gz.sha256` sidecars (2026-11-04, -07, -14, -15) |
 | Per-handoff results | `data/runs/<handoff>/` — `run.json`, `normalized_telemetry.json`, `incident_timeline.md`, `ml_evaluation_results.json`, `ablation_summary.json`, `stride_validation_report.md`, step logs |
-| Tests | `tests/test_pipeline.py`, `tests/test_integrity.py`, `tests/test_scenario_csv.py`, `tests/test_db_audit.py`, `tests/deployment/` |
+| Scenario-record confirmations | `data/scenario_confirmations.json` (who confirmed each handoff's `scenario_file.csv`, bound to its SHA-256; read by `src/scenario.py`) |
+| Tests | `tests/test_pipeline.py`, `tests/test_integrity.py`, `tests/test_scenario_csv.py`, `tests/test_scenario_confirmation.py`, `tests/test_ablation_summary.py`, `tests/test_db_audit.py`, `tests/deployment/` |
 | Architecture & design | §1.1, `docs/architecture.mmd` / `.png`, `docs/DEPLOYMENT_DOCKER.md`, `infrastructure/README.md` |
 | Cybersecurity analysis | `SECURITY.md`, `Team 4 Threat Model.json`, `img/fig1_ot_boundary.*`, `img/fig2_evidence_boundary.*` |
 | Results write-ups | `docs/ablation-results.md`, `docs/readback-verification.md`, `docs/content-anomaly-capture-spec.md` |
@@ -138,7 +139,7 @@ Each requirement names its **case set**, **observation conditions**, **expected 
   *Conditions:* Suricata with Modbus app-layer parsing enabled [5]; sensor packet drop counter (`capture.kernel_drops` in `stats`) = 0 for the run.  
   *Expected:* each write case raises a write-specific signature (not only the generic Modbus traffic rule) on 30/30 attempts.  
   *Evidence:* the `eve.json` alert with the same `flow_id` as the case's `modbus` record, and the run's `stats` record.  
-  *Current status:* met in the Report 2 captures — Suricata raises write-specific alerts on the write function codes (FC5/6/15/16) on **60/60 unauthorized writes (100 %)** at **0 % FPR**; the 30 unauthorized reads raised no alert (0/30), so overall coverage is 60/90 commands (66.7 %) and reconnaissance reads stay invisible to the signatures; see [`docs/ablation-results.md`](docs/ablation-results.md). *(The earlier 2026-09-26 handoff raised FC6 3/3, FC16 2/2, FC5 0/1; FC15 not exercised.)*
+  *Current status:* met in the Report 2 captures — Suricata raises write-specific alerts on the write function codes (FC5/6/15/16) on **60/60 unauthorized writes (100 %)** at **0 % FPR**; the 30 unauthorized reads raised no alert (0/30), so overall coverage is 60/90 commands (66.7 %) and reconnaissance reads stay invisible to the signatures; see [`docs/ablation-results.md`](docs/ablation-results.md). The stated condition of zero sensor kernel drops cannot be read from the archives: the exported `eve.json` files hold only `flow`, `modbus` and `alert` records, with no `stats` record (see `infrastructure/README.md` §2). *(The earlier 2026-09-26 handoff raised FC6 3/3, FC16 2/2, FC5 0/1; FC15 not exercised.)*
 
 * **R3 — Learned detection (classifier layer).**  
   *Cases:* all labelled events from 5.1.  
@@ -246,25 +247,25 @@ For the Report 2 captures the ground truth is the generator's own per-action rec
   - **P2:** normalized data reconciled with the raw `eve.json` (on the 2026-11-15 handoff: 493 = 493 unique transactions, identical function codes, 92 drops = 92 real drop lines).
   - **P3:** ML results checked for scenario labels, request-time features, separate timing and label-free Isolation Forest, then compared with the targets.
 
-The current run gives P1 PASS, P2 PASS and P3 WARN, so the overall result is **PARTIAL** (details in `data/stride_validation_report.md`). The professor's negative control (an empty parser, an empty data object, an empty model-results object) now produces FAIL on all three checks; see `tests/test_pipeline.py::test_validator_negative_control_reproduces_professor_probe`. The audit does not close threats.
+The current run gives P1 PASS, P2 PASS and P3 WARN, so the overall result is **PARTIAL** (details in `data/stride_validation_report.md`). The P3 warning now comes only from the unmet ML targets (recall ≥ 95 %, FPR ≤ 2 %): the scenario record of each handoff is confirmed in `data/scenario_confirmations.json`, bound to the SHA-256 of the CSV that was confirmed, so the validator no longer reports it as unconfirmed. The professor's negative control (an empty parser, an empty data object, an empty model-results object) now produces FAIL on all three checks; see `tests/test_pipeline.py::test_validator_negative_control_reproduces_professor_probe`. The audit does not close threats.
 
 ---
 
 ## 📅 8. Forward Schedule & Internal Due Points
 
-Status as of **2026-11-01** (schedule). **Update 2026-11-14:** items 3–8 are complete — the scenario record is confirmed, deployed versions are recorded, the matched baseline/layered runs were executed across three captures, and the pipeline, validator and Docker smoke test pass (25/25) on the new handoffs. **Update 2026-11-15:** the Step 7 content-distinguishable capture was executed and ingested — four handoffs now pass **25/25, 4/4 receipted, 3224 events / 32 incidents** — and the four-tier content result (content ML ≈ content rule) is folded into [`docs/ablation-results.md`](docs/ablation-results.md). See also [`docs/Team4_Progress_Report_2.docx`](docs/Team4_Progress_Report_2.docx) and [`docs/FEEDBACK_RESOLUTION.md`](docs/FEEDBACK_RESOLUTION.md). Items 9–10 (paper reading, final figures/report) remain with the team.
+Status as of **2026-11-01** (schedule). **Update 2026-11-14:** items 3–8 are complete — the scenario record is confirmed, deployed versions are recorded, the matched baseline/layered runs were executed across three captures, and the pipeline, validator and Docker smoke test pass (25/25) on the new handoffs. **Update 2026-11-15:** the Step 7 content-distinguishable capture was executed and ingested — four handoffs now pass **25/25, 4/4 receipted, 3224 events / 32 incidents** — and the four-tier content result (content ML ≈ content rule) is folded into [`docs/ablation-results.md`](docs/ablation-results.md). See also [`docs/FEEDBACK_RESOLUTION.md`](docs/FEEDBACK_RESOLUTION.md). **Update 2026-12-11:** items 9–10 (paper reading, final figures/report) are reported complete by Rachid Afaf; the source check is recorded in [`docs/RESEARCH_SYNTHESIS.md`](docs/RESEARCH_SYNTHESIS.md), and the repository follow-ups from the final paper review are listed at the end of [`docs/FEEDBACK_RESOLUTION.md`](docs/FEEDBACK_RESOLUTION.md).
 
 | # | Deliverable (evidence product) | Owner | Internal due | Reviewer | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | 1 | Parser fix (function codes, Modbus-only events, empty marker), de-duplication audit, unit tests | Rachid | Oct 25 | Anil | ✅ Done |
-| 2 | Scenario-record labels, request-time features, ablation, leave-one-run-out, timing separation, behavioural validator | Rachid | Nov 1 | Anil | ✅ Done; awaiting review |
+| 2 | Scenario-record labels, request-time features, ablation, leave-one-run-out, timing separation, behavioural validator | Rachid | Nov 1 | Anil | ✅ Done |
 | 3 | Confirm or replace `data/scenario_actions.json` against the run log and generator version | Erick | Nov 14 | Rachid | ✅ Done — scenario record confirmed; captures carry per-action `scenario_file.csv` |
 | 4 | Record deployed versions, interfaces and the real topology | Erick | Nov 14 | Anil | ✅ Done — `versions.txt` in every handoff; `infrastructure/README.md` §1 |
 | 5 | Generator logs each action at execution time (scenario record written automatically) | Erick + Rachid | Nov 14 | Anil | ✅ Done — `traffic_generator.py` logs each action before send |
 | 6 | Firewall ACLs active in the layered topology; firewall log captured (R1 evidence) | Erick | Nov 14 | Rachid | ✅ Done — layered policy; `iptables_drops.log` (CYB691-DROP) |
 | 7 | Matched runs in baseline and layered topologies, plus the Step 7 content capture | Erick + Rachid | Nov 15 | Anil | ✅ Done — four captures (11-04/07/14 + content 11-15) |
 | 8 | Re-run pipeline, validator and Docker smoke test; update results | Rachid | Nov 15 | Erick | ✅ Done — 25/25, 4/4 receipted, 3224 events / 32 incidents |
-| 9 | Report 2 draft: synthesis (2) reviewed against the full papers, citations checked | Anil | Week 12 | Rachid + Erick | ✅ Dome— citations verified |
+| 9 | Report 2 draft: synthesis (2) reviewed against the full papers, citations checked | Anil | Week 12 | Rachid + Erick | ✅ Done — citations verified against publisher/DOI records; full-text reading reported complete by Rachid Afaf on 2026-12-11 (the readers are not named in the repository; see `docs/RESEARCH_SYNTHESIS.md`) |
  
 ---
 
@@ -275,8 +276,11 @@ Status as of **2026-11-01** (schedule). **Update 2026-11-14:** items 3–8 are c
 | 2026-09-24 – 09-26 | Rachid Afaf | Anil Kumar | Claude 3.5 Sonnet / Gemini | Schema boilerplate for `log_parser.py` | "Review a Python script parsing Suricata EVE JSON into ISO 8601 format" | Added Modbus function map; fixed path bugs; UTC timestamps |
 | 2026-10-01 – 10-02 | Rachid Afaf | Anil Kumar | Claude 3.5 Sonnet | AST helpers for `validate_stride_threats.py` | "Review the Python code using ast module to inspect function definitions" | Integrated into the auditor (later replaced, see 11-01 row) |
 | 2026-10-24 | Rachid Afaf, Anil Kumar | Erick Espinosa | Gemini | Timing refactor | "Refactor cross-validation loop to isolate model.predict timing from model.fit" | Checked with `time.perf_counter()`; unit tests |
-| 2026-10-31 – 11-01 | Rachid Afaf | Anil Kumar | Claude (Anthropic)/NoteBook LM | Duplicate-record fix (`log_parser.py`), stale-row fix (`database.py`), fold-count fix, Docker deployment (`deploy/`, `docs/DEPLOYMENT_DOCKER.md`) | "Fix the data issue and run …"; "make it deployable in Docker only" | Pipeline re-run by Rachid on Windows (10/10 tests, smoke test 21/21); code review pending |
-| 2026-11-01 | Rachid Afaf |  Anil Kumar (code), Erick Espinosa (scenario record, environment) | Claude (Anthropic) | Report 1 feedback resolution: scenario-record labels, feature/ablation/CV redesign, behavioural validator, research synthesis draft and reference verification, environment reconciliation, licence terms | "See if all feedback is implemented and resolved … implement it all" | Tests re-run; sources checked against publisher/DOI pages; **team must read the cited papers and confirm the scenario record and environment facts before submission** |
+| 2026-10-31 – 11-01 | Rachid Afaf | Anil Kumar | Claude (Anthropic)/NoteBook LM | Duplicate-record fix (`log_parser.py`), stale-row fix (`database.py`), fold-count fix, Docker deployment (`deploy/`, `docs/DEPLOYMENT_DOCKER.md`) | "Fix the data issue and run …"; "make it deployable in Docker only" | Pipeline re-run by Rachid on Windows (10/10 tests, smoke test 21/21); merged through pull request #1 (approved 2026-11-02) |
+| 2026-11-01 | Rachid Afaf |  Anil Kumar (code), Erick Espinosa (scenario record, environment) | Claude (Anthropic) | Report 1 feedback resolution: scenario-record labels, feature/ablation/CV redesign, behavioural validator, research synthesis draft and reference verification, environment reconciliation, licence terms | "See if all feedback is implemented and resolved … implement it all" | Tests re-run; sources checked against publisher/DOI pages. Follow-up: the scenario record is confirmed (`data/scenario_confirmations.json`), the environment facts are recorded in each handoff's `versions.txt`, and the source check is recorded in `docs/RESEARCH_SYNTHESIS.md` |
+| 2026-11-02 – 12-04 | Rachid Afaf | Per entry in the AI Development Log | Claude (Anthropic), including Claude Code | Presentation deck and demo runbook, architecture diagram, STRIDE figures, repository accuracy audit and README / SECURITY.md / infrastructure README updates, Week 12 documents, release commands, video shortening, Week 12 feedback fixes (integrity-check fix and `tests/test_integrity.py`) | Kept in the AI Development Log (Brightspace, entries 6–19) | Per entry in that log; pipeline re-run (25/25) |
+| 2026-11 (dates not recorded) | Erick Espinosa (stated by Rachid Afaf, 2026-12-11) | Not recorded | AI assistance; tool and model not recorded | Testbed build and Suricata rules | Not recorded | The testbed and the rules are evidenced by the four captures (`eve.json` alerts, `iptables_drops.log`, `versions.txt`); the rule file itself is not in this repository |
+| 2026-12-11 – 12-12 | Rachid Afaf | Rachid Afaf (as committer) | Claude (Anthropic), Sonnet 5.5 | Final-paper verification and the repository follow-ups it listed: scenario-confirmation record, pipeline outputs regenerated from the four committed archives, stale ablation summaries regenerated, `tests/test_db_audit.py` repaired, new tests, documentation corrections | "look at table 14 and fix the repo …" | `pytest` result and the full list of changes: see the end of `docs/FEEDBACK_RESOLUTION.md` |
 
 ---
 
@@ -291,10 +295,10 @@ python src/ml_detector.py --scenario data/scenario_file.csv
                                     # ground truth = the 2026-11-15 generator record; results in data/ml_evaluation_results.json
 python validate_stride_threats.py   # inventory + exercised property checks → data/stride_validation_report.md
 python analyze_ablation.py 2026-11-15   # four-tier ablation → data/runs/ot_telemetry_handoff_2026-11-15/ablation_summary.json
-pytest -v tests/test_pipeline.py tests/test_integrity.py
+pytest -q tests                         # whole suite; deployment tests that need PostgreSQL skip themselves
 ```
 
-**Integrity check on the local path.** `log_parser.py` verifies each archive against its `.tar.gz.sha256` sidecar **before** extracting anything. A mismatching, empty or malformed sidecar stops ingestion (exit code 2); so does a missing sidecar, unless you pass `--allow-unverified` explicitly. The Docker replay path enforces the same rule. `data/scenario_file.csv` is byte-identical to the `scenario_file.csv` inside the 2026-11-15 archive.
+**Integrity check on the local path.** `log_parser.py` verifies each archive against its `.tar.gz.sha256` sidecar **before** extracting anything. A mismatching, empty or malformed sidecar stops ingestion (exit code 2); so does a missing sidecar, unless you pass `--allow-unverified` explicitly. The Docker replay path enforces the same rule. `data/scenario_file.csv` has the same content as the `scenario_file.csv` inside the 2026-11-15 archive; the archive stores LF line endings, a Windows checkout may show CRLF, and the scenario-confirmation lookup treats the two as identical. The top-level `data/` result files always describe the newest handoff (2026-11-15); every handoff keeps its own results under `data/runs/<handoff>/`.
 
 **Using your local PostgreSQL instead of SQLite.** Set one environment variable and every script (`log_parser.py`, `timeline_generator.py`, `ml_detector.py`, `src/database.py`) reads and writes PostgreSQL. Tables go into schema `cyb691` of the database in the URL. SQLite stays the default when the variable is unset.
 

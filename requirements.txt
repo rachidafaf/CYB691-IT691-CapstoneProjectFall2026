@@ -1,4 +1,7 @@
 # CYB691 Capstone Team 4 Dependencies
+# These are minimum versions. The results in data/runs/ were produced with the pins in deploy/requirements/ml.txt
+# (numpy 2.1.3, pandas 2.2.3, scikit-learn 1.5.2); re-running with newer versions (numpy 2.5.3, pandas 3.0.5,
+# scikit-learn 1.9.1) gave identical model results (docs/ablation-results.md, Reproducibility).
 pandas>=2.0.0
 numpy>=1.24.0
 scikit-learn>=1.3.0

@@ -1,5 +1,5 @@
 {
-  "audit_timestamp": "2026-11-20T18:33:59.286585+00:00",
+  "audit_timestamp": "2026-12-12T03:19:28.377571+00:00",
   "threat_model_file": "Team 4 Threat Model.json",
   "inventory": {
     "title": "Complete OT Cybersecurity Testbed",
@@ -87,7 +87,7 @@
       "kind": "PROPERTY",
       "check": "P3 ML evaluation",
       "status": "WARN",
-      "details": "method checks passed; scenario record not yet confirmed by the team (generator CSV (as delivered)); Random Forest recall 28.12% / FPR 48.87% vs targets >=95% / <=2%; without function_code, Random Forest recall falls to 45.31%: detection rests on the function code (rule baseline gives the same result)"
+      "details": "method checks passed; Random Forest recall 28.12% / FPR 48.87% vs targets >=95% / <=2%; without function_code, Random Forest recall falls to 45.31%: detection rests on the function code (rule baseline gives the same result)"
     }
   ],
   "audit_status": "PARTIAL",

@@ -23,6 +23,12 @@ It reads two sources that it does NOT have to trust each other:
 Output: the two ladders printed to the console, plus a machine-readable
 data/runs/<handoff>/ablation_summary.json you can cite in the report.
 
+Without a running database, `--matrix-from <ablation_summary.json>` reuses the
+`raw_matrix` that an earlier run of this script stored in that file (the output
+of the PostgreSQL query above) and re-derives everything else - the ML block
+from the current 3-ml_detector.log, the percentages, the findings - from it.
+The matrix is not recomputed, and the new summary says so in `matrix_source`.
+
 Ground truth for THIS threat model is source IP:
     HMI 10.0.1.10 = authorized,  WS 10.0.1.20 = unauthorized.
 When Step 7 introduces content-distinguishable threats from an authorized
@@ -133,6 +139,24 @@ ORDER BY 1,2,3;
     return matrix
 
 
+def load_matrix(summary_path: Path) -> tuple[dict[tuple[str, str, str], int], str | None]:
+    """Read the `raw_matrix` an earlier run stored; return (matrix, that run's generated_at_utc)."""
+    try:
+        stored = json.loads(summary_path.read_text(encoding="utf-8"))
+        raw = stored["raw_matrix"]
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        die(f"cannot read a raw_matrix from {summary_path}: {e}")
+    matrix: dict[tuple[str, str, str], int] = {}
+    for key, n in raw.items():
+        parts = key.split("|")
+        if len(parts) != 3 or not isinstance(n, int):
+            die(f"malformed raw_matrix entry {key!r} in {summary_path}")
+        matrix[(parts[0], parts[1], parts[2])] = n
+    if not matrix:
+        die(f"empty raw_matrix in {summary_path}")
+    return matrix, stored.get("generated_at_utc")
+
+
 def parse_ml_log(run_dir: Path) -> dict:
     """Parse 3-ml_detector.log for supervised models, rule baseline, iso-forest."""
     log = run_dir / "3-ml_detector.log"
@@ -203,11 +227,23 @@ def main() -> None:
     ap.add_argument("handoff", nargs="?", help="capture date (YYYY-MM-DD) or handoff name; default = newest")
     ap.add_argument("--auth-ip", default=AUTH_IP_DEFAULT, help=f"authorized source IP (default {AUTH_IP_DEFAULT})")
     ap.add_argument("--unauth-ip", default=UNAUTH_IP_DEFAULT, help=f"unauthorized source IP (default {UNAUTH_IP_DEFAULT})")
+    ap.add_argument("--matrix-from", metavar="SUMMARY_JSON", type=Path,
+                    help="reuse the raw_matrix stored in an earlier ablation_summary.json instead of "
+                         "querying PostgreSQL (the matrix is not recomputed; this is recorded in the output)")
     args = ap.parse_args()
 
     name, date = resolve_handoff(args.handoff)
     run_dir = RUNS / name
-    matrix = run_matrix_sql(date, args.auth_ip, args.unauth_ip)
+    if args.matrix_from is not None:
+        matrix, stored_at = load_matrix(args.matrix_from)
+        matrix_source = {
+            "kind": "stored raw_matrix (PostgreSQL query not re-run)",
+            "from": args.matrix_from.name,
+            "stored_generated_at_utc": stored_at,
+        }
+    else:
+        matrix = run_matrix_sql(date, args.auth_ip, args.unauth_ip)
+        matrix_source = {"kind": "PostgreSQL telemetry_events via docker compose psql"}
 
     def g(phase: str, truth: str, etype: str) -> int:
         return matrix.get((phase, truth, etype), 0)
@@ -322,6 +358,7 @@ def main() -> None:
         "capture_date": date,
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "ground_truth": {"authorized_ip": args.auth_ip, "unauthorized_ip": args.unauth_ip},
+        "matrix_source": matrix_source,
         "containment": {
             "unauth_reached_plc_flat": flat_reached,
             "unauth_reached_plc_enforced": enf_reached,
