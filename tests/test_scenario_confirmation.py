@@ -9,6 +9,7 @@ import glob
 import hashlib
 import json
 import os
+import re
 import sys
 import tarfile
 
@@ -112,6 +113,7 @@ def test_every_committed_handoff_has_a_confirmation_bound_to_its_csv():
         assert entry is not None, f"{name}: its scenario_file.csv is not listed in data/scenario_confirmations.json"
         assert entry["handoff"] == name
         assert entry["confirmed_by"], f"{name}: the entry names nobody"
+        assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", entry.get("confirmed_on") or ""), f"{name}: no confirmation date"
 
 
 def test_confirmed_actions_equal_the_rows_of_the_archived_csv():

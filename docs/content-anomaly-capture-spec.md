@@ -125,7 +125,7 @@ That is the genuine four-tier story: the firewall owns the source-separable thre
 - Per run, interleave: the **N** legitimate stream (so there is a realistic "normal" class), the **WS C1–C6** block (source-separable), and the **A1–A5** insider anomalies from the HMI.
 - Target ≥30 instances of each anomaly class so R3's "≥30 events per class" precondition is met for at least the aggregate anomaly-vs-normal split.
 - Restart `run_server.py` before the run (fresh datastore) and run Step 9 read-back as before.
-- Package: `eve.json` (with request detail), `iptables_drops.log`, `scenario_file.csv` (extended schema), `versions.txt`, `iptables-baseline.rules` / `iptables-layered.rules`, read-back JSONs, and the pcap if used. The Suricata rule file and sensor configuration were not part of the handoff (`infrastructure/README.md` §2).
+- Package: `eve.json` (with request detail), `iptables_drops.log`, `scenario_file.csv` (extended schema), `versions.txt`, `iptables-baseline.rules` / `iptables-layered.rules`, read-back JSONs, and the pcap if used. The Suricata rule file and sensor configuration were not part of the handoff; they are in `infrastructure/suricata/` (`infrastructure/README.md` §2).
 
 ## 10. Safety and scope
 

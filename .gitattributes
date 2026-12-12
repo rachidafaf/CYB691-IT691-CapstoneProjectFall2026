@@ -1,2 +1,6 @@
 # Shell scripts run inside Linux containers: keep LF line endings on Windows checkouts
 *.sh text eol=lf
+
+# Suricata files are Linux configuration: keep LF line endings on Windows checkouts, so the SHA-256 values in infrastructure/suricata/README.md hold
+infrastructure/suricata/* text eol=lf
+img/*.dot text eol=lf

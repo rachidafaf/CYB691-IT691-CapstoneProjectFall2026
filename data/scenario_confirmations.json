@@ -37,8 +37,8 @@
       "scenario_csv_sha256_lf": "9796a90003c3a752de499c905eef536547843cfb443563394e1ccb555fa5ffda",
       "actions": 664,
       "confirmed_by": "Erick Espinosa",
-      "confirmed_on": null,
-      "basis": "README section 5.1 (the generator wrote the record at execution time; confirmed, not reconstructed). Completion of the confirmation reported by Rachid Afaf on 2026-12-11. The date of the confirmation is not recorded.",
+      "confirmed_on": "2026-11-15",
+      "basis": "README section 5.1 (the generator wrote the record at execution time; confirmed, not reconstructed). Completion of the confirmation, and its date of 2026-11-15, reported by Rachid Afaf on 2026-12-11 and 2026-12-12.",
       "recorded_by": "Rachid Afaf",
       "recorded_on": "2026-12-11"
     }

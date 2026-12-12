@@ -1,35 +1,35 @@
 {
  "handoff": "ot_telemetry_handoff_2026-11-15.tar.gz",
  "handoff_sha256": "91bad03506a8ba4466f64910e1a952894b28e6fb3028cdb8650b490948fcac47",
- "started_at_utc": "2026-12-12T03:19:32.364163+00:00",
+ "started_at_utc": "2026-12-12T13:06:50.940746+00:00",
  "database": "/tmp/telemetry.db",
  "steps": [
   {
    "step": "log_parser",
    "command": "python src/log_parser.py -i infrastructure/logs/ot_telemetry_handoff_2026-11-15.tar.gz",
    "exit_code": 0,
-   "seconds": 0.39
+   "seconds": 2.2
   },
   {
    "step": "timeline_generator",
    "command": "python src/timeline_generator.py",
    "exit_code": 0,
-   "seconds": 0.25
+   "seconds": 0.35
   },
   {
    "step": "ml_detector",
    "command": "python src/ml_detector.py --scenario /repo/infrastructure/extracted_handoff/ot_telemetry_handoff_2026-11-15/scenario_file.csv",
    "exit_code": 0,
-   "seconds": 3.81
+   "seconds": 6.4
   },
   {
    "step": "validate_stride_threats",
    "command": "python validate_stride_threats.py",
    "exit_code": 0,
-   "seconds": 0.26
+   "seconds": 0.27
   }
  ],
  "scenario": "infrastructure/extracted_handoff/ot_telemetry_handoff_2026-11-15/scenario_file.csv",
- "finished_at_utc": "2026-12-12T03:19:37.066474+00:00",
+ "finished_at_utc": "2026-12-12T13:07:00.165967+00:00",
  "status": "COMPLETED"
 }

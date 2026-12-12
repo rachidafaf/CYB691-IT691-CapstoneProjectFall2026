@@ -1,0 +1,27 @@
+%YAML 1.1
+---
+vars:
+  address-groups:
+    HOME_NET: '[10.0.0.0/16]'
+    EXTERNAL_NET: 'any'
+default-log-dir: /var/log/suricata/
+af-packet:
+  - interface: eth0
+app-layer:
+  protocols:
+    modbus:
+      enabled: yes
+      detection-ports:
+        dp: 502
+outputs:
+  - eve-log:
+      enabled: yes
+      filetype: regular
+      filename: eve.json
+      types:
+        - alert
+        - flow
+        - modbus
+default-rule-path: /etc/suricata/rules
+rule-files:
+  - local.rules

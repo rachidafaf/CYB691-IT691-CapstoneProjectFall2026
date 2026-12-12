@@ -38,13 +38,13 @@ This repository incorporates a repository-level STRIDE threat model formatted in
 * **OT Network Boundary (`curve-ot-boundary`):** Segregates the Level 1–3 Purdue-model testbed from developer workstations and external networks. *(Report 2 testbed: real pymodbus 3.8.6 PLC `10.0.3.10:502` on `snet-ot`, reachable only through `vm-fwsensor` running iptables 1.8.10 (nf_tables) + Suricata 7.0.3 — every IT↔OT packet is inspected or dropped at the boundary; see `infrastructure/README.md` §1. The earlier 2026-09-26 Conpot capture on a flat Docker bridge has been superseded.)*
 * **Analysis Evidence Boundary (`curve-analysis-boundary`):** Protects cross-zone telemetry handoff archives (`.tar.gz`), log parsing routines (`src/log_parser.py`), incident triage engines (`src/timeline_generator.py`), machine learning analytics (`src/ml_detector.py`), and post-mortem report deliverables.
 
-**STRIDE boundary figures** (each mapping STRIDE threats to the validated controls; PNG + SVG in `img/`, and the Graphviz `.dot` source of Figure 1):
+**STRIDE boundary figures** (each mapping STRIDE threats to the validated controls; PNG + SVG in `img/`, and the Graphviz `.dot` source of each):
 
 ![Figure 1 — OT Network Boundary: STRIDE threats mapped to validated controls](img/fig1_ot_boundary.png)
 
 ![Figure 2 — Analysis/Evidence Boundary: STRIDE threats mapped to validated controls](img/fig2_evidence_boundary.png)
 
-*Figure source: [`img/fig1_ot_boundary.dot`](img/fig1_ot_boundary.dot) — regenerate with `dot -Tpng -Gdpi=150 img/fig1_ot_boundary.dot -o img/fig1_ot_boundary.png` (and `-Tsvg`). Figure 2 was rendered with Graphviz 2.43.0, but `img/fig2_evidence_boundary.dot` is an empty Word document, not a Graphviz source (found 2026-12-11); until the source is restored, the committed PNG and SVG are the only copies of Figure 2.*
+*Figure sources: [`img/fig1_ot_boundary.dot`](img/fig1_ot_boundary.dot) and [`img/fig2_evidence_boundary.dot`](img/fig2_evidence_boundary.dot) — regenerate with `dot -Tpng -Gdpi=150 img/<name>.dot -o img/<name>.png` (and `-Tsvg`). The Figure 2 source was rebuilt on 2026-12-12 from the committed SVG: the file of that name had been committed as an empty Word document. Graphviz 2.43.0 renders the rebuilt source to the committed PNG pixel for pixel and to the committed SVG exactly, apart from a C2PA Content Credentials block embedded in that SVG (it records that Claude provided the file; README §9 discloses the AI assistance); `tests/test_figure_sources.py` fails if either `.dot` file is not Graphviz text.*
 
 ### 3. STRIDE Threat Distribution (37 Open Threats)
 * **Spoofing (2 Threats):** Impersonation of operators or developers during test script invocation (`flow-operator-commands`, `flow-source-code`). Mitigated via named accounts, MFA, RBAC, and commit signing.

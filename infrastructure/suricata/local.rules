@@ -1,0 +1,4 @@
+alert modbus !10.0.1.10 any -> 10.0.3.10 502 (msg:"CYB691 Modbus write FC5 from non-HMI"; modbus: function 5; sid:9100005; rev:1;)
+alert modbus !10.0.1.10 any -> 10.0.3.10 502 (msg:"CYB691 Modbus write FC6 from non-HMI"; modbus: function 6; sid:9100006; rev:1;)
+alert modbus !10.0.1.10 any -> 10.0.3.10 502 (msg:"CYB691 Modbus write FC15 from non-HMI"; modbus: function 15; sid:9100015; rev:1;)
+alert modbus !10.0.1.10 any -> 10.0.3.10 502 (msg:"CYB691 Modbus write FC16 from non-HMI"; modbus: function 16; sid:9100016; rev:1;)

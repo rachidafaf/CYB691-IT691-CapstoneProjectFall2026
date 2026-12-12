@@ -1,5 +1,5 @@
 [*] Ingesting normalized telemetry from: /repo/data/normalized_telemetry.json
 [*] Processing 585 normalized records for incident correlation...
 [+] Written structured incident report JSON: /repo/data/incident_report.json
-[+] Saved incident triage metrics to SQLite /tmp/telemetry.db (Report: REPORT-20261212-031932)
+[+] Saved incident triage metrics to SQLite /tmp/telemetry.db (Report: REPORT-20261212-130653)
 [+] Successfully generated Incident Timeline Markdown report: /repo/data/incident_timeline.md
